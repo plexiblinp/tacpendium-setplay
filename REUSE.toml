@@ -51,6 +51,8 @@ SPDX-License-Identifier = "MIT"
 #     置き場を変えたら本表と scripts/check-licenses.py の PENDING を同時に直すこと。
 #     engine/testdata/upstream_oracle.json は、ゲームデータで本家の計算を回した結果の要約（件数と sha256）で、
 #     派生データとして同じ層に置く（S3）。
+#     data/derived/oki.json（起き攻めの成否の表。cmd/okitable がエンジンで作る。docs/oki-table.md）も
+#     事前計算の結果として同じ層（data/** に含まれる）。
 [[annotations]]
 path = ["data/**", "engine/testdata/upstream_oracle.json"]
 precedence = "override"

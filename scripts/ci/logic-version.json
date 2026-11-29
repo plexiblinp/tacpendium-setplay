@@ -11,7 +11,7 @@
   "trees": {
     "internal": "d9e59035feea38eaee0cc60a4f92eceb8ca9455fc93e7daffe40e6f08b32094b",
     "engine": "536fb246b93ef1a84fb6c84bbef9da98363bbe87f3c1cba87d1bcb7375012531",
-    "cmd": "610740a69aae39b89a544e73593478fa28f8da2078c0485d339f99bea434eb88",
+    "cmd": "8f034576908c1648c31fbb481ab3919a8ba90fc7b81d6de6829b397e4c494dba",
     "go.mod": "936074e5e14866743745ec844afec441641fc2a0db69450d87adaa0ba258c439",
     "upstream/tacpendium.lock": "0ad0214b7b1664ac92bbc8d487cbaf8ec3c95b37900f161b7f37f8810349f00e",
     "scripts/wasm": "4ed68029b1a31954960d131bdeefec0543ecaabfcf87bfa6f445333f66bfbf82"
@@ -222,6 +222,16 @@
         "go.mod"
       ],
       "reason": "go の行を 1.26.10→1.26.11 に上げた(GO-2026-6859: net/http の HTTP/1 サーバが落ちうる。ローカル版が該当、WASM は該当なし)。計算のコードは変えていない。手元の go1.26.11 で go test -count=1 ./... EXIT=0・PASS 399・FAIL 0・本家との突き合わせ 5376 条件・不一致 0、govulncheck 違反 0 件。Go の版が変わったので CI で全部回し直す"
+    },
+    {
+      "at": "2026-11-29T07:36:13Z",
+      "decision": "none",
+      "kinds": [],
+      "chars": [],
+      "changed": [
+        "cmd"
+      ],
+      "reason": "cmd/okitable(起き攻めの成否の表の生成)を足した。engine・internal は変えておらず、サイト・WASM・本家の正解の突き合わせの経路は使わない(表は go test ./cmd/okitable が見る)"
     }
   ]
 }

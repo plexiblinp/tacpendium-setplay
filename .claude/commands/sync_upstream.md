@@ -34,6 +34,7 @@ argument-hint: [取り込む公開版のコミット SHA（省略時は main の
   - 一部のキャラ・検査だけ回す: `python3 scripts/ci/verify-plan.py ack --kinds oracle,wasm --chars ryu,ken --reason "…"`
   - 全部回す: `python3 scripts/ci/verify-plan.py ack --all --reason "…"`（迷ったらこれ）
   - 技データ（data/moves）だけの変更は記録不要（`calcFingerprint` が変わったキャラだけ自動で回る）。
+- **起き攻めの表（`data/derived/oki.json`）を作り直す**: エンジン・技データが変わると `go test ./cmd/okitable` の `TestCommittedTable_Fresh` が赤になる。`go run ./cmd/okitable`（変わったキャラだけ。エンジンが変わったら全キャラで約 7 分）で作り直し、`characters` の変わったマスを報告に書く（`docs/oki-table.md`）。表はほかのサービスが写して使うので、変わったマスがあれば開発者に伝える。
 
 ## 4. 締める
 - `upstream/tacpendium.lock` を取り込んだ SHA に更新する。
