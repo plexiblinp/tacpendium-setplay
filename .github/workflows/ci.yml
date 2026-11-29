@@ -94,7 +94,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           for f in .claude/hooks/*.sh scripts/*.sh scripts/*/*.sh upstream/*.sh web/scripts/*.sh; do bash -n "$f" || exit 1; done
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         if: ${{ !cancelled() }}
         with:
           go-version-file: go.mod
@@ -368,7 +368,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       # サイトデータ(cmd/precompute)と WASM(cmd/wasm)を作るのに Go が要る。
-      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: true
