@@ -1,0 +1,426 @@
+{
+  "source": "https://github.com/plexiblinp/tacpendium-setplay",
+  "tacpendiumCommit": "71c8d7a28432191f3542c2e9ee27edd240aca3a5",
+  "engineKey": "1f10486e47f746f26fb5ddebf63b74d7b8272a94d36fb590937b58a35c453d5c",
+  "maxKa": 100,
+  "license": "CC-BY-SA-4.0",
+  "attribution": "Tacpendium contributors（セットプレイの計算: Tacpendium-Setplay）",
+  "characters": {
+    "aki": {
+      "calcFingerprint": "b93ef0b89bcdad61bbacb5ac1818efe48bbdf53d83ef7fd1b53987892fcd7073",
+      "safeJump": {
+        "true": 45,
+        "f5": 44,
+        "f6": 43
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxoooxxooxxoooooo?ooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "akuma": {
+      "calcFingerprint": "d74e69e0c330a0431bfbeccda41563540f0abe2538c7ea2c1d3ac2f27e999698",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxoxooxxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "alex": {
+      "calcFingerprint": "af35f6cd14898468ecb6e76152075639d6d8f20060a14f1dea88244eeaf21e6d",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxooxxoxoxooooooooooxxoooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxoooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "arjun": {
+      "calcFingerprint": "811a490d0b2fc54fd7f260406d0bab1369d308bd600c2c90c8203d7d5bfacb7e",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxooxxoxxoxxoooooooooxoxooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxoooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "blanka": {
+      "calcFingerprint": "3bbe04652b4141a11d04fbba16b8077a63687fe2233ca059ef0ca620751ef02b",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxoxxxoxooxooxxooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxoooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "c_viper": {
+      "calcFingerprint": "51f04f1e3df15f2266dcf37a51c588ec4cc80370251dd7cbc7586f431442dcbe",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxooxxoxooxoooooxooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "cammy": {
+      "calcFingerprint": "f1c0e6ca892b0af05000d1d337ba63429410db3a1ca801be939c0d4c6f19fd9b",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxooooooooooxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxxooxxoooooo?oooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "chun_li": {
+      "calcFingerprint": "eb94f5b65bdbd36be2ec63843817e10bf7e339c6d9a3aa35cca49b0ca1092464",
+      "safeJump": {
+        "true": 47,
+        "f5": 46,
+        "f6": 45
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxoxoxoooxxoooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "dee_jay": {
+      "calcFingerprint": "3a36a9eff11f93ecf20cc05366e6a657bb368843514778b445946eaa1832c8c3",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxoxxooxooxoooooooxooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "dhalsim": {
+      "calcFingerprint": "8bdba72461e5981b7f8fbeda2722e3942640844d5196391c71c100aa18358991",
+      "safeJump": {
+        "true": 73,
+        "f5": 72,
+        "f6": 71
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxx???????o?oo?????o?ooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxooooooxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "e_honda": {
+      "calcFingerprint": "7152ac1526dddf4cc269743edc26a377a6bef487f18b8c5f9d3ad13706a7020e",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxooooxoxxxooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxooooooooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "ed": {
+      "calcFingerprint": "5f506e5ac72299d0d0ee8d5c10b870fc5ba49f041efddb125bccc7d5848ca5bb",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxoxxoxoooxooooooxooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "elena": {
+      "calcFingerprint": "3938d8cf80a83a04c4ce70a045429c2778045f29952e84337885b71ad581e84e",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxoooxoxoxxooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "guile": {
+      "calcFingerprint": "a59a2f22f09f4aa678bef983b5f4d8257b986e47bd8cc1fde9406c47283acca8",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxoxxxxxoxoxxxoxooxooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxoooxxxoooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "ingrid": {
+      "calcFingerprint": "8478c7fdf1e6b9fa4508bb1ebd1573a066dea20950e41f6579d8f455ab1419fd",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxoxoxoxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "jamie": {
+      "calcFingerprint": "9851a219dfe5c50778ab95c4a08c254b8b27f2bad86bc58ecd1b4b5547f65ed1",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxoxxxxxoooxoooooxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxoooxxxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "jp": {
+      "calcFingerprint": "1c305cd7500e8ecc5ef96f6b3ebd8d4b302c43984525c8fa82209d391265e329",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxoxxoooxxxoooxoooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxooooooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "juri": {
+      "calcFingerprint": "866d87805e461d1702eef9eddfab186566e3201f076631f6cee2fe172e288f56",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxoxxxxxxoooxxxxooooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxoooxxxxoooooxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "ken": {
+      "calcFingerprint": "67c86eb2abb1984f77bf9ccbc349e310c0fcd4892273245e796ea69fb20455c8",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxxoooxxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "kimberly": {
+      "calcFingerprint": "e9d74a445b19b68f814e274b5cdbc45857c8d0f2151c456c5d3692db0a774c57",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxxxooxxooooo?oooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "lily": {
+      "calcFingerprint": "ae2d937d67d7190d6967a771610e58327421d0276adc386302240a64d48264ac",
+      "safeJump": {
+        "true": 45,
+        "f5": 44,
+        "f6": 43
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxoooxoxxo??ooooooo???oooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxoooxoooooooooooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "luke": {
+      "calcFingerprint": "8c385f3eb9dc549242906b73f6cd2f48148903b0b7681817dd5f70f38ae0c6c5",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxoxxooxxoooooxoooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "m_bison": {
+      "calcFingerprint": "a105903881a2492393886ea885fec41cfd15d6ae4554555a7994bf3fa1ee7c8b",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxoooxoxxxoxooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxoooooooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "mai": {
+      "calcFingerprint": "741aadea5d26261998f34c275777699d4a68235270d97616a7b142e9158e3b34",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxoooxxoxxxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxooooooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "manon": {
+      "calcFingerprint": "5038c557c7e3da3d5304da040dcb8211d3ce7ce890160e30e757f330afb5446b",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxooooooooooooooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxxoxooxoxxoooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "marisa": {
+      "calcFingerprint": "da81784dec13df8a3d6edbf7be4013f2de7fe21cb03db823fb34aef06e570b51",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxooooooooooooooxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxoxxxoxooxxooooooooooxoooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "rashid": {
+      "calcFingerprint": "33757e758e17380dab35ec2ebd67f26c8da06769d74aaec2b9f46b742cc57174",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxoooxoxxxoxooooxooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxoooooooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "ryu": {
+      "calcFingerprint": "9082c8513d94b0dcbfd019b1f253e7f68d16456134b7195244d7a7ec39d027c7",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxoxooxxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "sagat": {
+      "calcFingerprint": "f79404a95852e8493c0290b5a870b9d5957bb47d37c5ee41a2a9c0f936d0a329",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxoxxooxxxooooxooooooxooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxooxoooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "terry": {
+      "calcFingerprint": "df2a2fc642af0a0f287b1d88ae6728ec1ecb38c9077b4f59b57524b5590a4ae6",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxooxxoooxxoooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "yasmine": {
+      "calcFingerprint": "7a7289eb4686a0ab8bd7fb095f9f55230822ad7a6ada6433e121b72c6141232c",
+      "safeJump": {
+        "true": 43,
+        "f5": 42,
+        "f6": 41
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxoxxxooxooooxxooooooooooooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxoooxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    },
+    "zangief": {
+      "calcFingerprint": "a2ac06d8257815de902ef0c131fb44051a5159f6180a16134a1d0aafc57e7908",
+      "safeJump": {
+        "true": 44,
+        "f5": 43,
+        "f6": 42
+      },
+      "purposes": {
+        "oki_meaty": "xxxoooooooooooooooooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+        "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxoxxoxxxoxoooooooxooooooooooooooooooooooooo",
+        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxxoxxoxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+      }
+    }
+  }
+}

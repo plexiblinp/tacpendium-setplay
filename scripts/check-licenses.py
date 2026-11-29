@@ -51,6 +51,7 @@ EXPECT = {
     "engine/engine.go": "AGPL-3.0-or-later",
     "scripts/upstream-oracle/standalone_oracle_test.go.txt": "MIT",
     "data/overrides/name_en.json": "CC-BY-SA-4.0",
+    "data/derived/oki.json": "CC-BY-SA-4.0",
 }
 
 # REUSE 仕様 3.3 §Covered Files で対象外になるもの。
