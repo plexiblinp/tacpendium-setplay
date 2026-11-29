@@ -11,7 +11,7 @@
   "trees": {
     "internal": "d9e59035feea38eaee0cc60a4f92eceb8ca9455fc93e7daffe40e6f08b32094b",
     "engine": "536fb246b93ef1a84fb6c84bbef9da98363bbe87f3c1cba87d1bcb7375012531",
-    "cmd": "8f034576908c1648c31fbb481ab3919a8ba90fc7b81d6de6829b397e4c494dba",
+    "cmd": "b989ab8078f5afc4a9304755ea3714ef8458b40e1f152f4619b5dd48cece44c1",
     "go.mod": "936074e5e14866743745ec844afec441641fc2a0db69450d87adaa0ba258c439",
     "upstream/tacpendium.lock": "0ad0214b7b1664ac92bbc8d487cbaf8ec3c95b37900f161b7f37f8810349f00e",
     "scripts/wasm": "4ed68029b1a31954960d131bdeefec0543ecaabfcf87bfa6f445333f66bfbf82"
@@ -232,6 +232,16 @@
         "cmd"
       ],
       "reason": "cmd/okitable(起き攻めの成否の表の生成)を足した。engine・internal は変えておらず、サイト・WASM・本家の正解の突き合わせの経路は使わない(表は go test ./cmd/okitable が見る)"
+    },
+    {
+      "at": "2026-11-29T07:44:13Z",
+      "decision": "none",
+      "kinds": [],
+      "chars": [],
+      "changed": [
+        "cmd"
+      ],
+      "reason": "cmd/okitable の試験に全キャラ KA 0〜50 の表との比較を足した(試験だけ。サイト・WASM・本家の正解の経路は変わらない)"
     }
   ]
 }

@@ -89,7 +89,8 @@ go run ./cmd/okitable -chars ryu   # そのキャラは必ず計算し直す
 | コミットした表が今のコード・データのもの（engineKey・tacpendiumCommit・キャラ・calcFingerprint・safeJump） | `TestCommittedTable_Fresh` |
 | 形（3 つの目的・長さ 101・文字は `o` `x` `?`）と不変条件「`oki_strike_throw` が `o` なら `oki_meaty` も `o`」 | `TestCommittedTable_Invariants`（検査そのものは `TestCheckTable_FindsViolations`）。生成の時も書く前に見る |
 | 計算 → 表の配線・決定性（alex の KA 0〜30 を計算し、表の先頭と同じ・2 回で同じバイト列） | `TestScan_MatchesCommitted` |
+| 全キャラの KA 0〜50 を計算し直し、表の先頭と同じ（表の手での書き換え・作り直し忘れを CI で見つける。全キャラ直列で約 8 秒） | `TestScan_AllCharsPrefixMatchCommitted` |
 | 候補の条件を 1 つ外すと止まる（`fastestUnreachable` の除外を外す → 打撃の突き合わせで止まる。投げの候補に打撃を混ぜる → 投げの突き合わせで止まる） | `TestScan_StopsWhenTargetRuleBreaks`・`TestScan_StopsWhenThrowRuleBreaks` |
 | 変わっていなければ計算 0 件・同じバイト列 | `TestRun_ReusesUnchanged` |
 
-- 限界: 試験で計算するのは 1 キャラ・低い KA だけ（全キャラ・全 KA は約 7 分）。表の全部のマスが今の計算と同じことは、作り直したときの差分で見る。
+- 限界: CI で計算し直すのは KA 0〜50 だけ（全キャラ・全 KA は約 7 分。KA 60 で約 27 秒、70 で約 100 秒）。KA 51〜100 のマスが今の計算と同じことは、作り直したときの差分（PR の表の差分）で見る。

@@ -159,6 +159,34 @@ func TestScan_MatchesCommitted(t *testing.T) {
 	}
 }
 
+// prefixMaxKA は全キャラで計算し直して表と比べる KA の上限。手元で全キャラ直列 KA 0〜50 が約 8 秒・0〜60 が約 27 秒・
+// 0〜70 が約 100 秒(2026-11-29 に測った)なので 50 にした。50 より上は作り直したときの差分で見る(docs/oki-table.md)。
+const prefixMaxKA = 50
+
+// TestScan_AllCharsPrefixMatchCommitted は、全キャラの KA 0〜prefixMaxKA を計算し直し、コミットした表の先頭と同じことを見る
+// (表を手で書き換えた・作り直し忘れを、CI で 1 行の半分まで見つける)。
+func TestScan_AllCharsPrefixMatchCommitted(t *testing.T) {
+	tb := readCommitted(t)
+	_, codes, err := readIndex(filepath.Join(repoRoot, defaultMovesDir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, code := range codes {
+		t.Run(code, func(t *testing.T) {
+			t.Parallel()
+			ct, err := Scan(readMoves(t, code), prefixMaxKA, EngineTargets)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for p, s := range ct.Purposes {
+				if want := tb.Characters[code].Purposes[p][:prefixMaxKA+1]; s != want {
+					t.Errorf("%s %s:\n got  %s\n want %s", code, p, s, want)
+				}
+			}
+		})
+	}
+}
+
 // TestScan_StopsWhenTargetRuleBreaks は、当てる技の候補の条件を 1 つ外すと、自動列挙との突き合わせで止まることを見る。
 // 外すのは「最速で地上の相手に当たらない技(fastestUnreachable)を除く」。alex では jumping_light_punch などが打撃に入る。
 func TestScan_StopsWhenTargetRuleBreaks(t *testing.T) {
