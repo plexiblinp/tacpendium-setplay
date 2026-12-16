@@ -104,6 +104,26 @@ $ git diff --stat d8815b7   # この報告を含む
  9 files changed, 389 insertions(+), 293 deletions(-)
 ```
 
+## 追加: ローカル版の起動確認（windows-latest）の赤（PR #48 の CI。開発者の連絡 2026-12-16）
+
+- 赤だったのは `local-release.yml` の「起動確認(windows-latest)」の段「展開」。
+  - 誤り: `unzip: command not found`（exit 127）。照合（SHA256SUMS）は `OK` で、その直後の展開で落ちた。
+- **この PR の変更が原因ではない**:
+  - 同じ段は 12-13 の Dependabot の PR（#45・#46・#47）でも同じように赤だった。
+  - 12-06 の実行（#41〜#44 ほか）では緑だった。
+- 原因（job のログで確かめた）: GitHub の Windows のイメージが変わった。
+  - 12-06 の緑: `windows-2025-vs2026` の `20261129.326`。
+  - 12-16 の赤: 同じイメージの `20261213.340`。
+  - 新しいイメージの Git Bash に `unzip` が無い。
+  - 推測: イメージから `unzip` が外れた。イメージの変更点の一覧は読んでいない。
+- 直し方: zip の展開を PowerShell の `Expand-Archive` にした（`pwsh`。Windows のイメージに標準で入っている）。
+  - `$ErrorActionPreference = "Stop"` で、展開の誤りで止まる。
+  - tar.gz（Linux・macOS）は変えていない。
+  - 案として、`7z x` と Windows の `tar.exe` も考えた。`Expand-Archive` を選んだのは、利用者が Windows の標準の機能（エクスプローラーの「すべて展開」）で開くのに近いため。
+- 確かめ方の限界: この環境には PowerShell が無く、手元では回していない。確かめるのは PR #48 の CI の windows-latest の実行。
+  - YAML の解釈は全 workflow で OK。Action の SHA 固定の検査・デプロイの workflow の検査は違反 0 件。
+- 利用者の手順（README 等）に `unzip` は出てこない（`unzip` で検索して、この workflow の 1 か所だけ。ほかの当たりは、ローカル版のバイナリが埋め込む Go の標準ライブラリの文字列）。
+
 ## 配信・PR・タグ
 
 - **配信物が変わる**（vite 8.4.1・plugin-react 6.3.1 でビルドし直す。wrangler 4.171.0 でデプロイする）。マージ後の「Cloudflare へ出す」を Approve する。
