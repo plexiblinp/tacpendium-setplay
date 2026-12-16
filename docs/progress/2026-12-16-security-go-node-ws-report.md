@@ -93,15 +93,15 @@ $ python3 -I scripts/check-licenses.py              LIC_EXIT=0  違反: 0 件
 ```
 $ git diff --stat d8815b7   # この報告を含む
  .github/workflows/ci.yml                           |   6 +-
- .github/workflows/local-release.yml                |   2 +-
+ .github/workflows/local-release.yml                |   6 +-
  AGENTS.md                                          |   2 +-
  docs/maintenance.md                                |   2 +-
- .../2026-12-16-security-go-node-ws-report.md       | 128 ++++++
+ .../2026-12-16-security-go-node-ws-report.md       | 154 +++++++
  go.mod                                             |   2 +-
  scripts/ci/logic-version.json                      |  19 +-
  web/package.json                                   |  18 +-
  web/pnpm-lock.yaml                                 | 503 ++++++++++-----------
- 9 files changed, 389 insertions(+), 293 deletions(-)
+ 9 files changed, 418 insertions(+), 294 deletions(-)
 ```
 
 ## 追加: ローカル版の起動確認（windows-latest）の赤（PR #48 の CI。開発者の連絡 2026-12-16）
@@ -113,15 +113,21 @@ $ git diff --stat d8815b7   # この報告を含む
   - 12-06 の実行（#41〜#44 ほか）では緑だった。
 - 原因（job のログで確かめた）: GitHub の Windows のイメージが変わった。
   - 12-06 の緑: `windows-2025-vs2026` の `20261129.326`。
-  - 12-16 の赤: 同じイメージの `20261213.340`。
-  - 新しいイメージの Git Bash に `unzip` が無い。
-  - 推測: イメージから `unzip` が外れた。イメージの変更点の一覧は読んでいない。
+  - 赤: 同じイメージの `20261207.335`（12-13 の 3 回と 12-16 の 1 回）と `20261213.340`（12-16 の 1 回）。どちらも `unzip: command not found`。
+  - 推測: `20261207` 以降のイメージから `unzip` が外れた。イメージの変更点の一覧は読んでいない。
 - 直し方: zip の展開を PowerShell の `Expand-Archive` にした（`pwsh`。Windows のイメージに標準で入っている）。
   - `$ErrorActionPreference = "Stop"` で、展開の誤りで止まる。
   - tar.gz（Linux・macOS）は変えていない。
   - 案として、`7z x` と Windows の `tar.exe` も考えた。`Expand-Archive` を選んだのは、利用者が Windows の標準の機能（エクスプローラーの「すべて展開」）で開くのに近いため。
-- 確かめ方の限界: この環境には PowerShell が無く、手元では回していない。確かめるのは PR #48 の CI の windows-latest の実行。
+- 確かめ方: この環境には PowerShell が無く、手元では回していない。PR #48 の CI（`85818a2`）で確かめた。
+  - 起動確認(windows-latest) は push と pull_request の 2 回とも緑（`失敗: 0 件`・`起動して http://127.0.0.1:18787/ に応答する`）。
+  - 2 回とも、赤だったときと同じイメージ `20261207.335` で動いた。**同じイメージで、直す前は赤・直した後は緑**。
+  - `20261213.340` での緑はまだ見ていない（どのイメージに当たるかは選べない）。
   - YAML の解釈は全 workflow で OK。Action の SHA 固定の検査・デプロイの workflow の検査は違反 0 件。
+- 同じ CI で、pull_request の実行の起動確認(macos-latest) が `cancelled` になった。
+  - 理由: 「The job was not acquired by Runner of type hosted even after multiple attempts」（GitHub の macOS arm64 の空き不足。注記「Due to capacity constraints…」）。コードの赤ではない。
+  - push の実行の macos-latest は緑。
+  - 失敗した job だけを再実行した（`rerun-failed-jobs`）。
 - 利用者の手順（README 等）に `unzip` は出てこない（`unzip` で検索して、この workflow の 1 か所だけ。ほかの当たりは、ローカル版のバイナリが埋め込む Go の標準ライブラリの文字列）。
 
 ## 配信・PR・タグ
