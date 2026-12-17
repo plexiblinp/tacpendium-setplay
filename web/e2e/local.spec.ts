@@ -25,6 +25,8 @@ test("KA 100 を超えて提案が出る。KA 40 はサイトと同じ件数。�
   await expect(page.getByTestId("local-badge")).toBeVisible();
   await expect(page.getByTestId("local-notice")).toBeVisible();
   await expect(page.getByTestId("privacy-link")).toHaveCount(0);
+  await expect(page.getByTestId("changelog")).toBeVisible();
+  await expect(page.getByTestId("announcement")).toHaveCount(0); // 告知はサイトだけ
 
   // サイトの E2E と同じ条件・同じ件数(engine/testdata の正解 ryu KA 40 meaty 既定: totalFound 321)。
   await choose(page, "ryu", 40);
