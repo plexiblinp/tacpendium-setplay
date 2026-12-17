@@ -1,6 +1,8 @@
 // 主要フローの E2E(HANDOVER §9 S5 の完了条件)。実 WASM・実データ・_headers のヘッダ(CSP 等)で通す。
 import { expect, test, type Page } from "@playwright/test";
 
+import { ANNOUNCEMENTS, JST_OFFSET_MS } from "../src/lib/announcements";
+
 // CSP 違反・ページの例外は失敗にする(ヘッダで WASM・Worker が止まっていないことを見る)。
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -303,6 +305,25 @@ test.describe("セットプレイ提案", () => {
     }));
     expect(used).toEqual({ local: 0, session: 0, idb: 0, cookie: "" });
     expect(await context.cookies()).toEqual([]);
+  });
+  test("告知: 期限内は最上部に出し、期限を過ぎたら出さない(告知が無い版では出さない)", async ({ page }) => {
+    const errors = watchErrors(page);
+    const first = ANNOUNCEMENTS[0];
+    if (first != null) {
+      // 期限の日の日本時間 23:59 に固定する。
+      await page.clock.setFixedTime(new Date(Date.parse(`${first.until}T23:59:00Z`) - JST_OFFSET_MS));
+      await page.goto("/");
+      await expect(page.getByTestId("announcement")).toBeVisible();
+      await expect(page.getByTestId("announcement-item").first()).not.toBeEmpty();
+      const box = await page.getByTestId("announcement").boundingBox();
+      const changelog = await page.getByTestId("changelog").boundingBox();
+      expect(box!.y).toBeLessThan(changelog!.y);
+    }
+    await page.clock.setFixedTime(new Date("2099-01-01T00:00:00Z"));
+    await page.goto("/");
+    await expect(page.getByTestId("changelog")).toBeVisible();
+    await expect(page.getByTestId("announcement")).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
   test("ヘッダ: 中身が本体と同じ左端・サイト名を押すと条件と結果をリセット", async ({ page }) => {
     const errors = watchErrors(page);

@@ -51,6 +51,12 @@
     "trial": "Try this example",
     "trialNotice": "Calculated with the example (Ryu in the corner after {{combo}}, {{ka}}F, {{meaty}}). Measure the frame advantage after your own combo and enter it."
   },
+  "announcement": {
+    "label": "Announcement",
+    "items": {
+      "update20261217": "The December 17 game update will be reflected by December 20. We will post again when it is done. We also plan to slightly expand what the suggestions can cover."
+    }
+  },
   "changelog": {
     "latest": "Updated {{date}}: {{text}}",
     "title": "Recent updates (last {{n}})",

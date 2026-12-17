@@ -97,6 +97,9 @@ ul.warn { padding-left: 1.2em; }
 .picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .picker label { display: inline-flex; gap: 6px; align-items: center; }
 .picker select { max-width: 100%; }
+.announcement { border: 1px solid var(--warn); border-left-width: 4px; border-radius: 4px; padding: 6px 10px; margin: 0 0 8px; }
+.announcement p { margin: 0; }
+.announcement p + p { margin-top: 4px; }
 .changelog { margin: 0 0 8px; }
 .changelog summary { cursor: pointer; }
 .changelog .changelog-title { margin: 6px 0 2px; }

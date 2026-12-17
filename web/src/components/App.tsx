@@ -18,6 +18,7 @@ import { sendRun, type BeaconSender, type RunRecord } from "../lib/telemetry";
 import { fetchVotes, postVote, scoresForEngine, type LoadedVotes } from "../lib/votes";
 import type { RunTrigger, VoteValue } from "../shared/api";
 import type { SuggestRequest } from "../worker/protocol";
+import { Announcements } from "./Announcements";
 import { Changelog } from "./Changelog";
 import { ConditionsPanel } from "./ConditionsPanel";
 import { Guide } from "./Guide";
@@ -361,6 +362,8 @@ export function App({
         </div>
       </header>
       <main className="page">
+        {/* 告知はサイトだけ(ローカル版は作り直すまで更新されず、古い告知が残るため)。 */}
+        {online && <Announcements />}
         <Changelog />
         <Guide voting={online} />
         {urlRejected.length > 0 && (
