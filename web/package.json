@@ -37,8 +37,8 @@
     "jsdom": "^30.1.3",
     "opencc-js": "^1.4.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.172.1"
   }
 }
