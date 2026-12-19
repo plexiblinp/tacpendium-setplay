@@ -1,4 +1,4 @@
-# 公開版 tacpendium 3a4e5a6（0.5.0）の取り込み（第 1 部: エンジン ／ 第 2 部: 安全飛びのモード・探索の上限・条件パネル）
+# 公開版 tacpendium 3a4e5a6（0.5.0）の取り込み（第 1 部: エンジン ／ 第 2 部: 安全飛びのモード・探索の上限・条件パネル ／ 第 3 部: ジャンプ攻撃の規則〔無効で取り込み〕）
 
 開始コミット: `a39ee44`（作業ブランチ。main `3418d34` ＋引継ぎ文書）。第 2 部は `d217d2c`（第 1 部のコミット）から。`upstream/tacpendium.lock` は第 2 部の終わりに `3a4e5a6` へ動かした。
 
@@ -215,9 +215,114 @@ git diff --stat d217d2c
 
 （この報告のファイルは含まない。）
 
+## 第 3 部: ジャンプ攻撃の規則（本家 M54-04 の後半と M69-02。無効のスイッチ付き）
+
+開発者の指示（2026-12-19）: 「combomgrにさらに更新が入ったので、取入れを行ってください。（データ以外、データはtacpendiumに公開されてから）」。第 3 部は `dc1c33d`（第 2 部のコミット）から。
+
+本家の新しい変更のうち、セットプレイのロジックは M69-02（ジャンプ攻撃の計算の直し）だけだった。ほかの M43-17（12/17 の調整のマイグレーション・CSV）はデータなので待つ。M69-02 は、第 1 部で外した M54-04 の後半（ジャンプ攻撃を当てる技にする規則）の上に乗るため、両方をまとめて移した。
+
+### 7. 移したもの
+
+- `internal/service/setplay/jump_attack.go`（新規）: 当たる瞬間を前ジャンプの全体から数える計算（`T = J − d`、d = 0）。キャラごとの踏み切りの F 数（既定 4、ザンギエフ・リリーは 5）と、C・ヴァイパーのハイジャンプ（全体 − 着地硬直 3、踏み切り 7）も入る。
+- `service.go`:
+  - `isJumpAttack` を足した（通常技の空中の技と `high_jumping_*`）。
+  - 自動列挙では、`fastest_unreachable` でもジャンプ攻撃は外さない。
+  - 汚連携と垂直ジャンプの技は、名指ししても外す。
+  - 前ジャンプは、当てる技の直前に表記用の親（計上ゼロ）として積む。
+- `refine.go`: 「ガード時 0F 以上だけ」で、ジャンプ攻撃の行は on_block が空でも通す。
+- `suggest_for_combo.go`: ジャンプ攻撃は、エンジンへ `Target{Startup: T, Active: 1}` を渡す。
+- 試験: `jump_attack_test.go`（本家の試験 12 本を移し、無効の挙動を見る 1 本を足した）。`service_test.go` の `testService` にキャラの code を足した（踏み切りはキャラで引くため）。
+- コメント: 本家の非公開の決定番号・レビューの番号・内部の試験名は写さず、内容だけを書いた。
+- `HighJumpCode`・`JumpTakeoffCharacters`（本家の DB の試験用の公開関数）は、単体版に DB の試験が無いので写していない。
+
+### 7b. 第 2 部の漏れの修正（逸脱の記録）
+
+- 第 2 部で `upstream/tacpendium.lock` を `3a4e5a6` にしたのに、moves DB を作り直していなかった。そのため `data/moves/index.json` の `dataVersion` が古い版のままだった。
+- 第 2 部の報告の `go test ./...`（PASS=461）は lock を動かす前に回したもの。lock の後に回したのは `./engine/` だけだった。今回の全体の `go test` で、次の 3 本が赤になって見つかった。
+  - `TestRun_MatchesCommittedData`
+  - `TestCommittedMovesDB`
+  - `TestPipeline_RegeneratesCommittedData`
+- `go run ./cmd/movesdb` で作り直した（MOVESDB_EXIT=0）。変わったのは `index.json` の最上位の `dataVersion` の 1 行だけで、技の中身は同じ（0.5.0 のデータは前の版と同じ）。
+- 画面の下の「データの版」に出る値なので、第 2 部のままデプロイすると古い版が出ていた。
+- 教訓: lock を動かしたら、全体の検査をもう一度回す（AGENTS §8-11）。
+
+### 8. 判断: 無効のスイッチ（`jumpAttackTargetsEnabled = false`）
+
+- **公開版が出すまで無効にした**。無効の間は `isJumpAttack` が常に false を返し、提案は取り込み前とバイト単位で同じになる。
+- 理由は 3 つ。
+  - **適合性テストが赤になる。** 単体版の正解は公開版 0.5.0 の実装で作る（`TestConformance_UpstreamOracle`）。公開版にはまだジャンプ攻撃の規則が無い。試しに有効にすると、リュウだけで条件 7 件が食い違った（例: KA 61 の既定条件で 4835 → 4841 件）。正解と照らせない計算を、照らさずに出すことになる。
+  - **前ジャンプの全体は 12/17 の調整で変わりうる**（本家のコメントにもある）。今の公開データの値で先に出すと、データの取り込みのときにまた結果が動く。
+  - **利用者に見える結果が変わる**（重ねるの行が増える。「制約」の文言と更新履歴が要る）。データの更新とまとめて 1 回で出す方がよい（開発者の「その時にまとめてPR」に合わせる）。
+- 検討した別案:
+  - 有効にして、正解との照合からジャンプ攻撃の行を外す。照合を弱めるので取らなかった。
+  - データと一緒に取り込むまで待つ。今回の指示はロジックの取り込みなので取らなかった。コードは今入れておき、そのときはスイッチと正解の作り直しだけにする。
+- 画面の準備: 確かめると、ジャンプ攻撃の行は今の画面でそのまま出せる。
+  - 前ジャンプの親の段は、派生の親と同じに出る。
+  - on_block・on_hit が空なので、「重ねたときの有利」は出さない（`lib/advantage.ts` が null を返す）。
+  - 有効にするときに要るのは次の 3 つ。
+    - ルールの 1 行（5 言語。本家の `setplay.limitations.outOfScope` の M69-02 の文言を参考にする）。
+    - 更新履歴。
+    - 正解の作り直し（公開版の lock を上げる）。
+- 公開データの状況（`data/moves`、2026-12-19 に数えた）:
+  - ジャンプ攻撃は 32 キャラで 208 行。うち `high_jumping_*` は 7 行、垂直ジャンプの技は 7 行。
+  - 前ジャンプの全体は、ほとんどのキャラで 43。違うのはアキ・リリー 45、ザンギエフ 44、春麗 47、ダルシム 73。
+
+### 第 3 部の検証（手元。Node 22.24.0・Go 1.26.12）
+
+```
+python3 scripts/ci/verify-plan.py ack --all …   ACK_EXIT=0
+python3 scripts/ci/verify-plan.py check         VP_EXIT=0  違反: 0 件
+gofmt -l .(空なら 0) / go vet ./...             GOFMT_EXIT=0 / VET_EXIT=0
+go run ./cmd/movesdb                            MOVESDB_EXIT=0(index.json の dataVersion だけ変更＝7b)
+go run ./cmd/okitable                           OKI_EXIT=0  キャラ 32(計算 32)。characters は全マス同一、engineKey だけ変更
+go run ./cmd/okitable(movesdb の後)            OKI_EXIT=0  キャラ 32(使い回し 32)。tacpendiumCommit を 3a4e5a6 へ
+go test -count=1 -v ./...                       GOTEST_EXIT=0  PASS=484 FAIL=0 SKIP=0
+pnpm assets / typecheck                         ASSETS_EXIT=0 / TYPECHECK_EXIT=0
+vitest --run                                    VITEST_EXIT=0  Test Files 23 passed (23) / Tests 261 passed (261)
+pnpm build / scripts/local/build.sh             BUILD_EXIT=0 / LOCAL_BUILD_EXIT=0
+pnpm e2e                                        E2E_EXIT=0  37 passed
+node --test scripts/wasm/wasm.test.mjs          WASM_EXIT=0  pass 6 / fail 0
+check-licenses / check-private-refs             EXIT=0  違反: 0 件
+```
+
+- Go の PASS は 461 → 484（＋23）。内訳は 2 つ。
+  - ジャンプ攻撃の試験 13 本。
+  - `TestJumpAttackTarget_Formula` の小試験 10 本。
+- 試験が減っていないこと: 既存の試験の削除は無し（`service_test.go` は `testService` にキャラの code を足しただけ）。
+- 正解（`upstream_oracle.json`）は作り直していない。lock も条件も第 2 部から変わらず、無効の間は出力が変わらないため。`TestConformance_UpstreamOracle` が緑なのがその確かめ。
+- わざと壊して赤くなることを確かめた（AGENTS §8-3）。どれも元に戻してから上の緑を取った。
+  - 当たる瞬間を今までの式（データの発生・持続）へ戻した → `JumpAttackMeaty_RyuExample`・`HighJumpAttackMeaty_ViperExample` が赤。
+  - 汚連携の除外を外した → `JumpAttackGapExcluded` が赤。
+  - スイッチを true にした → `JumpAttack_DisabledKeepsOldBehavior` が赤。`SETPLAY_ORACLE_CHARS=ryu` の適合性テストも赤（7 件が食い違い）。
+- 文言（AGENTS §8-8）: 画面の文言は変えていない（無効のため）。「ジャンプ攻撃」で `web/src` を grep して 0 件（ルールの 1 行は有効にするときに足す）。
+
+### 第 3 部の変更の量
+
+```
+git diff --stat dc1c33d
+ data/derived/oki.json                         |   4 +-
+ data/moves/index.json                         |   2 +-
+ internal/model/move.go                        |   2 +
+ internal/repository/setplay/repository.go     |   5 +-
+ internal/service/setplay/jump_attack.go       | 141 +++++++++
+ internal/service/setplay/jump_attack_test.go  | 402 ++++++++++++++++++++++++++
+ internal/service/setplay/refine.go            |   5 +
+ internal/service/setplay/service.go           |  73 ++++-
+ internal/service/setplay/service_test.go      |  11 +-
+ internal/service/setplay/suggest_for_combo.go |  14 +-
+ scripts/ci/logic-version.json                 |  19 +-
+ 11 files changed, 660 insertions(+), 18 deletions(-)
+```
+
+（この報告のファイルは含まない。）
+
 ## 残り
 
 - **必殺技のラッシュ版（本家 M54-04）の画面とデータ**: データが公開版に入ったら取り込む。種別の選択肢（既定 OFF）と 5 言語の文を足す。
-- **ジャンプ攻撃**: 本家 M69-02 の後に取り込む。
+- **ジャンプ攻撃を有効にする**: 公開版 tacpendium がジャンプ攻撃の規則（本家 M54-04 後半・M69-02）を出したら行う。手順:
+  - `jumpAttackTargetsEnabled` を true にする。
+  - lock を上げて正解を作り直す。
+  - ルールの 1 行（5 言語）と更新履歴を足す。
+  - 前ジャンプの全体が 12/17 の調整で変わっていれば、新しい値はデータの取り込みで一緒に入る。
 - **12/17 のゲームの調整（本家 M43-17）**: 公開版に出たら取り込む。サイトの告知（12/21 まで）は、間に合わなければ延長する。
 - `internal/seedgen` の特徴の列（`csv.go`・`model.go`）: CSV に特徴の列が入ったら要る見込み。0.5.0 の CSV には無い。

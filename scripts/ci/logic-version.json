@@ -9,7 +9,7 @@
     "scripts/wasm"
   ],
   "trees": {
-    "internal": "d06b73725fe169f5f9468486ab8fbc91e43276738c7406aece82fd13ce679b23",
+    "internal": "4de3e825756042b54731b5daeac9bff77534adec1945ca94f4ca866bee991e7c",
     "engine": "0f9321edd4007ca0e0ed89a95e5f572c1f25934d4d54dec2fbf10261254c05da",
     "cmd": "b989ab8078f5afc4a9304755ea3714ef8458b40e1f152f4619b5dd48cece44c1",
     "go.mod": "d908734d52849379f7e5873ed0a367d6573f9328c59163eafe961dae8ece89ae",
@@ -18,11 +18,11 @@
   },
   "kinds": {
     "oracle": {
-      "version": 7,
+      "version": 8,
       "chars": {}
     },
     "wasm": {
-      "version": 7,
+      "version": 8,
       "chars": {}
     }
   },
@@ -292,6 +292,19 @@
         "upstream/tacpendium.lock"
       ],
       "reason": "lock を 3a4e5a6 へ。0.5.0 の本家の実装で正解(upstream_oracle.json)を作り直し、コミット済みとバイト一致(cmp EXIT=0)"
+    },
+    {
+      "at": "2026-12-19T18:05:41Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal"
+      ],
+      "reason": "本家 M54-04 後半・M69-02 のジャンプ攻撃の規則を、公開版が出すまで無効のスイッチ付きで取り込み(無効の間は出力不変。適合性・表で確認)"
     }
   ]
 }

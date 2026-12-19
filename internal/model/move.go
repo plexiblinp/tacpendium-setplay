@@ -47,6 +47,8 @@ const (
 	//   (service/setplay の isApproachMove)。M47-04 の時点では BE は名指ししていなかった。
 	// ★M43-15: 確定反撃サーチの成立ツリーの照合で、レシピの先頭がこの技なら jump レーン
 	//   (service/punishfinder の leadMovementLanes)。
+	// ★本家 M69-02: 提案でジャンプ攻撃を重ねる技にするとき、この技の total(前ジャンプの全体)から当たる瞬間を数え、
+	//   当てる技の直前に表記用親として積む(service/setplay の jump_attack.go。単体版は公開版が出すまで無効)。
 	MoveCodeJumpForward = "jump_forward"
 
 	// MoveCodeDashForward は前ステップ(移動 system 技。全キャラに 1 行ずつ在る)。

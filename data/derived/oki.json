@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/plexiblinp/tacpendium-setplay",
-  "tacpendiumCommit": "71c8d7a28432191f3542c2e9ee27edd240aca3a5",
-  "engineKey": "3210546eb1a013f37df128d31d871704c6f23516017489f27f676a19c5c38191",
+  "tacpendiumCommit": "3a4e5a6b5c4b91022e980ff45b24c825be17bdc3",
+  "engineKey": "a54461a66254d429efe59786370c75e0c5846f008c3652b7673afcc37df4655c",
   "maxKa": 100,
   "license": "CC-BY-SA-4.0",
   "attribution": "Tacpendium contributors（セットプレイの計算: Tacpendium-Setplay）",
