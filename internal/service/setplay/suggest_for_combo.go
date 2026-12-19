@@ -32,7 +32,7 @@ func (s *service) SuggestForKnockdown(ctx context.Context, characterCode string,
 		return s.suggestFillerOnly(ctx, ka, params, mat.fillers, mat.unitByName, mat.parentOf, mat.marks, mat.unitsTruncated)
 	}
 
-	proposals, truncated, err := suggestTargets(ctx, ka, landing, mode, params, mat)
+	proposals, truncated, truncatedReason, err := suggestTargets(ctx, ka, landing, mode, params, mat)
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (s *service) SuggestForKnockdown(ctx context.Context, characterCode string,
 
 	proposals = limitProposals(proposals, params.Limit)
 
-	return &SuggestResult{Proposals: proposals, Truncated: truncated, TotalFound: totalFound}, nil
+	return &SuggestResult{Proposals: proposals, Truncated: truncated, TruncatedReason: truncatedReason, TotalFound: totalFound}, nil
 }
 
 // checkSuggestPreconditions は候補を読む前に決まる前提を確かめ、モード(未指定は重ねる)を返す。
@@ -89,6 +89,7 @@ type suggestMaterial struct {
 	fillers        []Move                // エンジンへ渡す繋ぎ(単位ごとに 1 つ)
 	unitByName     map[string]fillerUnit // 繋ぎの名前 → 単位(行へ展開するときに引く)
 	unitsTruncated bool                  // 繋ぎの単位の構築で上限に達した
+	jumps          jumpSources           // ジャンプ攻撃の当たる瞬間を数える元の動きと踏み切り(本家 M69-02)
 }
 
 // loadSuggestMaterial はキャラの候補 ・派生を読み、提案の材料を作る。
@@ -144,13 +145,15 @@ func (s *service) loadSuggestMaterial(ctx context.Context, characterCode string,
 		fillers:        fillers,
 		unitByName:     unitByName,
 		unitsTruncated: unitsTruncated,
+		jumps:          newJumpSources(cands, characterCode),
 	}, nil
 }
 
 // suggestTargets は重ねる ・汚連携のモードで、当てる技ごとにエンジンを回して行を作る。
-// 返すのは仕上げ ・並べ替えの前の行(当てる技の列挙順 → エンジンの返した順)と、数え切れていないか。
+// 返すのは仕上げ ・並べ替えの前の行(当てる技の列挙順 → エンジンの返した順)と、数え切れていないか、
+// その理由(探索の節数の上限に到達したときだけ TruncatedReasonSearchLimit。M54-03)。
 // 要求が取り消されたら、そこで止めて取り消しの誤りを返す。
-func suggestTargets(ctx context.Context, ka, landing int, mode string, params SuggestParams, mat *suggestMaterial) ([]Proposal, bool, error) {
+func suggestTargets(ctx context.Context, ka, landing int, mode string, params SuggestParams, mat *suggestMaterial) ([]Proposal, bool, string, error) {
 	targets := collectTargets(mat.cands, mat.parentsByChild, params)
 
 	opt := DefaultOptions()
@@ -159,22 +162,36 @@ func suggestTargets(ctx context.Context, ka, landing int, mode string, params Su
 	}
 	// エンジンは安全上限まで全列挙する(打ち切りはランキング後にグルーで行う=§4.3.2)。
 	opt.MaxResults = engineSafetyCap
+	// 探索の節数の上限(M54-03)。当てる技 1 つごとのエンジン 1 回に効く。
+	opt.MaxNodes = engineNodeCap
 
 	// 安全上限に到達した(=数え切れていない)ときのみ truncated=true。
 	// 繋ぎの単位の構築で上限(maxChainUnits / maxChainLen)に達したときも同じ(M47-03)。
+	// 探索の節数の上限(engineNodeCap)に達したときも同じで、理由も返す(M54-03)。
 	truncated := mat.unitsTruncated
+	truncatedReason := ""
 	probe := mat.probe
 	proposals := []Proposal{}
 	for _, tc := range targets {
 		if probe.check() {
-			return nil, false, fmt.Errorf("suggest: %w", probe.err)
+			return nil, false, "", fmt.Errorf("suggest: %w", probe.err)
 		}
 		target := Target{Name: tc.Code, Startup: *tc.Startup, Active: *tc.Active}
+		var launch *setplayrepo.MoveCandidate
+		if isJumpAttack(tc) {
+			// 本家 M69-02: ジャンプ攻撃は前ジャンプの全体から当たる瞬間を数える(jump_attack.go)。
+			// 汚連携のモードでは collectTargets が既に外している。
+			var ok bool
+			target, launch, ok = jumpAttackTarget(tc, mat.jumps)
+			if !ok {
+				continue
+			}
+		}
 		optT := targetOptions(opt, mode, params, target.Active)
-		suggestions, serr := runEngine(ctx, ka, mat.fillers, target, optT)
+		suggestions, stats, serr := runEngine(ctx, ka, mat.fillers, target, optT)
 		if serr != nil {
 			if errors.Is(serr, context.Canceled) || errors.Is(serr, context.DeadlineExceeded) {
-				return nil, false, fmt.Errorf("suggest: %w", serr)
+				return nil, false, "", fmt.Errorf("suggest: %w", serr)
 			}
 			// target は事前フィルタ済みのため通常到達しないが、防御的にスキップ。
 			continue
@@ -182,17 +199,21 @@ func suggestTargets(ctx context.Context, ka, landing int, mode string, params Su
 		if opt.MaxResults > 0 && len(suggestions) >= opt.MaxResults {
 			truncated = true
 		}
+		if stats.NodeCapReached {
+			truncated = true
+			truncatedReason = TruncatedReasonSearchLimit
+		}
 		for _, sg := range suggestions {
 			if probe.tick() {
-				return nil, false, fmt.Errorf("suggest: %w", probe.err)
+				return nil, false, "", fmt.Errorf("suggest: %w", probe.err)
 			}
-			proposals = append(proposals, buildProposal(landing, mode, tc, sg, mat.unitByName, mat.parentOf, mat.marks))
+			proposals = append(proposals, buildProposal(landing, mode, tc, launch, sg, mat.unitByName, mat.parentOf, mat.marks))
 		}
 	}
 	if probe.check() {
-		return nil, false, fmt.Errorf("suggest: %w", probe.err)
+		return nil, false, "", fmt.Errorf("suggest: %w", probe.err)
 	}
-	return proposals, truncated, nil
+	return proposals, truncated, truncatedReason, nil
 }
 
 // targetOptions は 1 つの当てる技に渡すエンジンの設定を返す。opt を写し、受理帯だけをモードに応じて差し替える。

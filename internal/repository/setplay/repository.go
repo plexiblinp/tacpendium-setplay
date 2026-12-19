@@ -48,7 +48,10 @@ type MoveCandidate struct {
 	// 非 NULL であること自体がチェーングループ員であることを兼ねる(DES-003 §3.3)。
 	ChainCancelTotal *int
 	// FastestUnreachable は「単独で最速入力しても地上の相手に当てられない」技(B/C 型)。
-	// true = スカラー S の target にできない。
+	// true = スカラー S の target にできない。★例外: ジャンプ攻撃(service の isJumpAttack)は
+	// true のままでも当てる技の自動列挙に入れる(本家 M54-04。入れるのは重ねるモードだけで、当たる瞬間は
+	// 前ジャンプの全体から数える＝本家 M69-02 ・service の jump_attack.go)。印はデータのまま残し、計算の規則で外す。
+	// 単体版は公開版が出すまでこの例外を無効にしている(jumpAttackTargetsEnabled)。
 	FastestUnreachable bool
 	// OnBlock はガード時の有利フレーム(符号付き・公式が空欄なら NULL＝DES-003 §3.3)。
 	// 持続の 1F 目を当てたときの値である。提案の絞り込み「ガード時 0F 以上だけ」が

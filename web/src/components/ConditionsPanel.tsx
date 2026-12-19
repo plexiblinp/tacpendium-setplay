@@ -1,12 +1,15 @@
 // 条件の欄(本家 SetplaySuggestionSection の条件パネルの作り直し)。「提案を出す」まで計算しない。
-import { useEffect, useState, type FocusEvent } from "react";
+import { useEffect, useId, useState, type FocusEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
   SAFE_JUMP_KINDS,
+  SAFE_JUMP_MODE,
   TARGET_TYPE_ORDER,
+  UI_MODES,
   type Conditions,
   type TargetType,
+  type UiMode,
 } from "../lib/conditions";
 import {
   FILLER_REMAIN_MIN,
@@ -20,9 +23,8 @@ import {
 } from "../lib/constants";
 import type { Flavor } from "../lib/flavor";
 import type { ManifestCharacter, Move, NotationKind } from "../lib/data";
-import type { Mode } from "../lib/engineTypes";
 import { parseIntInRange } from "../lib/conditions";
-import { safeJumpConditions, validateForm, type FormError, type FormState } from "../lib/formState";
+import { resolveSafeJumpKind, validateForm, type FormError, type FormState } from "../lib/formState";
 import type { Lang } from "../lib/i18n";
 import { CharacterSelect } from "./CharacterSelect";
 import { KaGuide } from "./KaGuide";
@@ -45,8 +47,13 @@ interface Props {
   onTrial?: () => void;
 }
 
-const MODES: readonly Mode[] = ["meaty", "gap", "filler"];
-const MODE_LABEL = { meaty: "setplay.modeMeaty", gap: "setplay.modeGap", filler: "setplay.modeFiller" } as const;
+// 安全飛びは 4 つ目のモード(公開版 0.5.0 ＝本家 M54-01)。計算は有利調整と同じ(validateForm)。
+const MODE_LABEL: Record<UiMode, string> = {
+  meaty: "setplay.modeMeaty",
+  gap: "setplay.modeGap",
+  filler: "setplay.modeFiller",
+  [SAFE_JUMP_MODE]: "setplay.modeSafeJump",
+};
 
 /** 欄の誤り → 文言のキー。 */
 const ERROR_KEY: Record<FormError, string> = {
@@ -59,6 +66,22 @@ const ERROR_KEY: Record<FormError, string> = {
   gapMaxBelowMin: "setplay.gapMaxBelowMinHint",
   fillerRemainRequired: "setplay.fillerRemainRequired",
   targetTypesRequired: "setplay.targetTypesRequired",
+  safeJumpUnavailable: "setplay.safeJumpUnavailable", // 一覧には出さない(安全飛びの欄の下に出す)
+};
+
+/** 欄の誤り → 直す欄(誤りの一覧から押すとその欄へ移る。公開版 0.5.0 ＝本家 M54-02 の形)。null は移る欄が無いもの。 */
+type FieldKey = "ka" | "nMin" | "nMax" | "gMin" | "gMax" | "remain" | "targetTypes";
+const ERROR_FIELD: Record<FormError, FieldKey | null> = {
+  characterRequired: null,
+  kaInvalid: "ka",
+  nMinInvalid: "nMin",
+  nMaxInvalid: "nMax",
+  nMaxBelowMin: "nMax",
+  gapRangeInvalid: "gMin",
+  gapMaxBelowMin: "gMax",
+  fillerRemainRequired: "remain",
+  targetTypesRequired: "targetTypes",
+  safeJumpUnavailable: null,
 };
 
 /** 数値の欄をクリックしたら中の数を全選択する(そのまま打てば置き換わる。本家と同じ)。 */
@@ -71,20 +94,28 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
   // 「重ねる技」の選び方(種類で選ぶ／1 つの技を指定)。表示の状態で、条件に効くのは targetMove だけ。
   const [byMove, setByMove] = useState(form.targetMove != null);
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => onChange({ ...form, [k]: v });
+  // 欄の id(誤りの一覧から移る先。同じ画面に 2 つ描いても重ならない)。
+  const idBase = useId();
+  const fieldId = (k: FieldKey) => `${idBase}-${k}`;
+  const focusField = (k: FieldKey) => document.getElementById(fieldId(k))?.focus();
 
   const kaMax = kaMaxFor(flavor);
   const local = flavor === "local";
-  const validated = validateForm(form, kaMax);
   const character = characters.find((c) => c.code === form.character) ?? null;
+  const validated = validateForm(form, kaMax, character?.safeJump ?? null);
   const ka = parseIntInRange(form.kaText, KA_MIN, kaMax);
   const remain = parseIntInRange(form.remainText, FILLER_REMAIN_MIN);
   const isFiller = form.mode === "filler";
+  const isSafeJump = form.mode === SAFE_JUMP_MODE;
+  // 有利調整と安全飛びは当てる技を持たない(繋ぎだけの計算)。
+  const fillerOnly = isFiller || isSafeJump;
+  const safeJumpKind = resolveSafeJumpKind(form.safeJumpKind, character?.safeJump);
   // URL から読んだ条件に技があれば、技の指定として出す(欄は表示の後に URL から埋まるため、初期値だけでは足りない)。
   // 一度技が入ったら選び方を「1 つの技を指定」に固定する(技の欄を空にしても種類の欄へ勝手に変わらない)。
   useEffect(() => {
     if (form.targetMove != null) setByMove(true);
   }, [form.targetMove]);
-  const showMove = !isFiller && (byMove || form.targetMove != null);
+  const showMove = !fillerOnly && (byMove || form.targetMove != null);
   // 「1 つの技を指定」で技が未選択なら押せない(隠れた種類の条件で計算しない。S7 レビュー中-1)。
   const moveRequired = showMove && form.targetMove == null;
   // 誤りの文は、書き始めた欄(キャラ・KA 以外)と、書いた KA だけに出す(開いた直後から赤くしない)。
@@ -92,6 +123,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
   const shownErrors = validated.errors.filter(
     (e) =>
       e !== "characterRequired" &&
+      e !== "safeJumpUnavailable" &&
       !(e === "kaInvalid" && form.kaText.trim() === "") &&
       !(e === "targetTypesRequired" && showMove),
   );
@@ -137,6 +169,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               onChange={(e) => set("kaText", e.target.value)}
               onFocus={selectAllOnFocus}
               className="num"
+              id={fieldId("ka")}
               data-testid="ka-input"
             />
             {t("form.kaUnit")}
@@ -160,7 +193,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
       <div className="row" role="group" aria-label={t("setplay.modeLabel")} data-testid="mode">
         <span className="label">{t("setplay.modeLabel")}</span>
         <span className="segmented">
-          {MODES.map((m) => (
+          {UI_MODES.map((m) => (
             <button
               key={m}
               type="button"
@@ -174,7 +207,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
         </span>
       </div>
 
-      {!isFiller && (
+      {!fillerOnly && (
         <fieldset data-testid="target-fieldset">
           <legend>{t("setplay.targetTypeLegend")}</legend>
           <div className="row" role="group" aria-label={t("setplay.targetChooseLabel")}>
@@ -198,9 +231,10 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
           ) : (
             <div className="target-types" data-testid="type-fieldset">
               <div className="checks">
-                {TARGET_TYPE_ORDER.map((type) => (
+                {TARGET_TYPE_ORDER.map((type, i) => (
                   <label key={type}>
                     <input
+                      id={i === 0 ? fieldId("targetTypes") : undefined}
                       type="checkbox"
                       checked={form.targetTypes.includes(type)}
                       onChange={() => toggleType(type)}
@@ -236,6 +270,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               onFocus={selectAllOnFocus}
               className="num"
               aria-label={t("setplay.fillerRemainAria")}
+              id={fieldId("remain")}
               data-testid="filler-remain"
             />
             {t("setplay.fillerRemainUnit")}
@@ -247,26 +282,31 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               {t("setplay.fillerRemainNotBelowKnockdown")}
             </p>
           )}
-          <div className="inline" data-testid="safe-jump">
-            <span>{t("setplay.safeJumpLegend")}</span>
-            {SAFE_JUMP_KINDS.map((kind) => {
-              const v = character?.safeJump?.[kind];
-              const label = t(`setplay.safeJumpKind.${kind}`);
-              const sj = v == null ? null : safeJumpConditions(form, kind, v, kaMax);
-              return (
-                <button
-                  key={kind}
-                  type="button"
-                  className="secondary"
-                  disabled={sj?.conditions == null || running}
-                  onClick={() => sj?.conditions && onRun(sj.conditions)}
-                  data-testid={`safe-jump-${kind}`}
-                >
-                  {v == null ? label : t("setplay.safeJumpButton", { kind: label, value: v })}
-                </button>
-              );
-            })}
+        </div>
+      ) : isSafeJump ? (
+        <div className="group" data-testid="safe-jump">
+          <div className="row" role="group" aria-label={t("setplay.safeJumpLegend")}>
+            <span className="label">{t("setplay.safeJumpLegend")}</span>
+            <span className="segmented">
+              {SAFE_JUMP_KINDS.map((kind) => {
+                const v = character?.safeJump?.[kind];
+                const label = t(`setplay.safeJumpKind.${kind}`);
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    aria-pressed={safeJumpKind === kind}
+                    disabled={v == null}
+                    onClick={() => set("safeJumpKind", kind)}
+                    data-testid={`safe-jump-${kind}`}
+                  >
+                    {v == null ? label : t("setplay.safeJumpButton", { kind: label, value: v })}
+                  </button>
+                );
+              })}
+            </span>
           </div>
+          <p className="help">{t("setplay.safeJumpHelp")}</p>
           {character != null && character.safeJump == null && (
             <p className="help" data-testid="safe-jump-unavailable">
               {t("setplay.safeJumpUnavailable")}
@@ -292,6 +332,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               onFocus={selectAllOnFocus}
               className="num"
               aria-label={t("setplay.gapMinLabel")}
+              id={fieldId("gMin")}
               data-testid="g-min"
             />
             <span>{t("setplay.rangeSeparator")}</span>
@@ -304,6 +345,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               onFocus={selectAllOnFocus}
               className="num"
               aria-label={t("setplay.gapMaxLabel")}
+              id={fieldId("gMax")}
               data-testid="g-max"
             />
             <span>{t("setplay.gapRangeUnit")}</span>
@@ -322,6 +364,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               onFocus={selectAllOnFocus}
               className="num"
               aria-label={t("setplay.nMinLabel")}
+              id={fieldId("nMin")}
               data-testid="n-min"
             />
             <span>{t("setplay.rangeSeparator")}</span>
@@ -334,6 +377,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
               className="num wide"
               aria-label={t("setplay.nMaxLabel")}
               placeholder={t("setplay.nMaxPlaceholder")}
+              id={fieldId("nMax")}
               data-testid="n-max"
             />
             <span>{t("setplay.nRangeUnit")}</span>
@@ -341,7 +385,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
         </div>
       )}
 
-      {!isFiller && (
+      {!fillerOnly && (
         <div className="row" role="group" aria-label={t("setplay.sortLabel")}>
           <span className="label">{t("setplay.sortLabel")}</span>
           <span className="segmented">
@@ -403,11 +447,21 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
       )}
       {shownErrors.length > 0 && (
         <ul className="warn" data-testid="form-errors">
-          {shownErrors.map((e) => (
-            <li key={e} data-testid={`form-error-${e}`}>
-              {t(e === "kaInvalid" && local ? "form.kaInvalidLocal" : ERROR_KEY[e], { min: KA_MIN, max: kaMax })}
-            </li>
-          ))}
+          {shownErrors.map((e) => {
+            const text = t(e === "kaInvalid" && local ? "form.kaInvalidLocal" : ERROR_KEY[e], { min: KA_MIN, max: kaMax });
+            const field = ERROR_FIELD[e];
+            return (
+              <li key={e} data-testid={`form-error-${e}`}>
+                {field == null ? (
+                  text
+                ) : (
+                  <button type="button" className="link" onClick={() => focusField(field)}>
+                    {text}
+                  </button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
 

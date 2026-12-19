@@ -65,7 +65,8 @@
       "upstreamLanguages": "Tacpendium(본가)의 지원 언어 안내를 갱신. 본가도 일본어·영어·중국어·한국어를 지원합니다",
       "arjun": "Arjun 대응. 타깃 콤보(5MP~5HP(TC))와 공중에서 내는 기술(j.)의 표기를 Tacpendium에 맞춰 변경",
       "meatyAdvantage": "겹치기 제안에 겹쳤을 때의 유리 프레임(가드/히트)을 표시. 사이트 이름을 누르면 조건 초기화",
-      "kaGuide": "다운 후 유리 프레임 칸에 \"이게 뭔가요?\"를 추가. 측정 방법 그림과 예시로 시험하기 버튼"
+      "kaGuide": "다운 후 유리 프레임 칸에 \"이게 뭔가요?\"를 추가. 측정 방법 그림과 예시로 시험하기 버튼",
+      "safeJumpMode": "안전 점프를 네 번째 모드로 변경(종류를 고른 뒤 \"제안 생성\". 이전 공유 URL도 그대로 열립니다). 조건 오류에서 입력란으로 이동할 수 있게 함"
     }
   },
   "settings": {
@@ -123,6 +124,7 @@
     "hitOnActive": "지속 {{n}}F째 히트",
     "meatyAdvantage": "가드 {{block}} / 히트 {{hit}}",
     "truncated": "후보가 너무 많아 일부만 계산했습니다. 조건을 좁히세요",
+    "truncatedSearchLimit": "계산량이 상한에 도달하여 일부만 표시하고 있습니다. 조건을 좁혀 주세요",
     "notSearched": "조건을 지정하고 \"제안 생성\"을 누르세요",
     "generate": "제안 생성",
     "reset": "조건 초기화",
@@ -137,6 +139,7 @@
     "modeMeaty": "겹치기",
     "modeGap": "일부러 비우기",
     "modeFiller": "유리 조정",
+    "modeSafeJump": "안전 점프",
     "gapRangeLabel": "헛치기 위치",
     "gapRangePrefix": "기상",
     "gapRangeUnit": "프레임 전",
@@ -172,6 +175,7 @@
     "fillerRemainNotBelowKnockdown": "조정 후 유리가 유리 프레임 이상이라 연결을 넣을 수 없습니다",
     "remainAfterFiller": "남은 {{remain}}F",
     "safeJumpLegend": "안전 점프",
+    "safeJumpHelp": "선택한 안전 점프 값을 '조정 후 유리'로 삼아, 유리 조정과 같은 계산으로 연결 동작을 찾습니다.",
     "safeJumpButton": "{{kind}}(+{{value}})",
     "safeJumpUnavailable": "이 캐릭터에는 안전 점프 값이 등록되어 있지 않아 안전 점프를 제안할 수 없습니다",
     "safeJumpRowLabel": "{{kind}}(남은 {{remain}}F)",

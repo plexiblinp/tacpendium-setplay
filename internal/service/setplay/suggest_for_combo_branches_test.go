@@ -53,14 +53,14 @@ func TestSuggestForCombo_CanceledWhileBuildingProposals(t *testing.T) {
 	orig := runEngine
 	t.Cleanup(func() { runEngine = orig })
 	calls := 0
-	runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
+	runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
 		calls++
 		// 確認の間隔を超える数の提案を返す(中身は繋ぎ無しの当て 1 つ)。
 		out := make([]Suggestion, cancelCheckInterval+10)
 		for i := range out {
 			out[i] = Suggestion{Target: target, TotalFrames: target.Startup, HitActiveFrame: 1}
 		}
-		return out, nil
+		return out, SearchStats{}, nil
 	}
 	moves, derivations := goldenMoves()
 	svc := newServiceWithDerivations(newCombo(ptr(40)), moves, derivations, nil)
@@ -107,10 +107,10 @@ func TestSuggestForCombo_EngineErrorSkipsTarget(t *testing.T) {
 	t.Cleanup(func() { runEngine = orig })
 	const skipped = "hadoken_light"
 	calls := 0
-	runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
+	runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
 		calls++
 		if target.Name == skipped {
-			return nil, errors.New("engine: invalid target")
+			return nil, SearchStats{}, errors.New("engine: invalid target")
 		}
 		return orig(ctx, ka, moves, target, opt)
 	}
@@ -144,7 +144,7 @@ func stubEngineCounter(t *testing.T) *int {
 	orig := runEngine
 	t.Cleanup(func() { runEngine = orig })
 	calls := 0
-	runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
+	runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
 		calls++
 		return orig(ctx, ka, moves, target, opt)
 	}

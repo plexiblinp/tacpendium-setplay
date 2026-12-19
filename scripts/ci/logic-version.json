@@ -9,20 +9,20 @@
     "scripts/wasm"
   ],
   "trees": {
-    "internal": "d9e59035feea38eaee0cc60a4f92eceb8ca9455fc93e7daffe40e6f08b32094b",
-    "engine": "536fb246b93ef1a84fb6c84bbef9da98363bbe87f3c1cba87d1bcb7375012531",
+    "internal": "4de3e825756042b54731b5daeac9bff77534adec1945ca94f4ca866bee991e7c",
+    "engine": "0f9321edd4007ca0e0ed89a95e5f572c1f25934d4d54dec2fbf10261254c05da",
     "cmd": "b989ab8078f5afc4a9304755ea3714ef8458b40e1f152f4619b5dd48cece44c1",
     "go.mod": "d908734d52849379f7e5873ed0a367d6573f9328c59163eafe961dae8ece89ae",
-    "upstream/tacpendium.lock": "0ad0214b7b1664ac92bbc8d487cbaf8ec3c95b37900f161b7f37f8810349f00e",
+    "upstream/tacpendium.lock": "3b1382e8fd39ebaf208a4b8bff8f315887dffdbef4b55a4b481296b0f317bd2d",
     "scripts/wasm": "4ed68029b1a31954960d131bdeefec0543ecaabfcf87bfa6f445333f66bfbf82"
   },
   "kinds": {
     "oracle": {
-      "version": 5,
+      "version": 8,
       "chars": {}
     },
     "wasm": {
-      "version": 5,
+      "version": 8,
       "chars": {}
     }
   },
@@ -255,6 +255,56 @@
         "go.mod"
       ],
       "reason": "go の行を 1.26.11→1.26.12 に上げた(GO-2026-7052: net/http の HTTP/2 と ReverseProxy が大量の trailer で CPU を使い切りうる。ローカル版が該当、WASM は該当なし)。計算のコードは変えていない。Go の版が変わったので CI で全部回し直す"
+    },
+    {
+      "at": "2026-12-19T09:53:19Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal"
+      ],
+      "reason": "公開版 0.5.0 の探索の上限側の枝刈り(setplay.go。結果を変えない)と、本家の当てる技の種別 special_rush(判定だけ。データは未取り込み)。起き攻めの表は全キャラ KA 0〜100 で同一"
+    },
+    {
+      "at": "2026-12-19T10:20:17Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal",
+        "engine"
+      ],
+      "reason": "公開版 0.5.0 の探索の節数の上限(engineNodeCap 2,000 万。KA 100 以下では当たらない)と打ち切りの理由。起き攻めの表は全キャラ KA 0〜100 で同一"
+    },
+    {
+      "at": "2026-12-19T10:33:38Z",
+      "decision": "none",
+      "kinds": [],
+      "chars": [],
+      "changed": [
+        "upstream/tacpendium.lock"
+      ],
+      "reason": "lock を 3a4e5a6 へ。0.5.0 の本家の実装で正解(upstream_oracle.json)を作り直し、コミット済みとバイト一致(cmp EXIT=0)"
+    },
+    {
+      "at": "2026-12-19T18:05:41Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal"
+      ],
+      "reason": "本家 M54-04 後半・M69-02 のジャンプ攻撃の規則を、公開版が出すまで無効のスイッチ付きで取り込み(無効の間は出力不変。適合性・表で確認)"
     }
   ]
 }

@@ -25,6 +25,8 @@ export interface Item {
 export interface SuggestResponse {
   items: Item[];
   truncated: boolean;
+  /** 打ち切りの理由。探索の節数の上限に到達したときだけ "search_limit"(公開版 0.5.0)。 */
+  truncatedReason?: string;
   totalFound: number;
   reason?: string;
 }
@@ -34,3 +36,6 @@ export interface EngineError {
   message: string;
   param?: string;
 }
+
+/** 探索の節数の上限で打ち切ったときの理由(engine の TruncatedReason。本家の TruncatedReasonSearchLimit と同じ値)。 */
+export const TRUNCATED_REASON_SEARCH_LIMIT = "search_limit";

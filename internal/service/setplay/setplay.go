@@ -102,7 +102,27 @@ type Options struct {
 	// Hi = 0 は gap の正当値(Gmin=1)であるため、0 を「未指定」の代替にはしない
 	// (未指定は nil ポインタで表す)。target.Active ≥ 1 の妥当性検査は帯に依らず維持する。
 	Band *NBand `json:"band,omitempty"`
+	// MaxNodes は探索の節(searchDepth の呼び出し)の数の上限(M54-03)。0 以下は「上限なし」。
+	// 到達したら探索をそこで止め、それまでに見つかった提案を返す(誤りにはしない)。
+	// 到達したかは SuggestContextWithStats の SearchStats.NodeCapReached で分かる。
+	// 節の数は環境の速さに依らないため、同じ入力なら同じ所で止まる(時間の上限と違い再現できる)。
+	// DefaultOptions は設定しない(既定は上限なし。上限は呼び出し側が決める)。
+	MaxNodes int `json:"maxNodes,omitempty"`
 }
+
+// SearchStats は 1 回の探索の統計である(M54-03)。
+type SearchStats struct {
+	// Nodes は訪れた探索の節(searchDepth の呼び出し)の数。
+	Nodes int
+	// NodeCapReached は Options.MaxNodes に到達して探索を途中で止めたとき true。
+	// このとき返る提案は「それまでに見つかった分」であり、数え切れていない。
+	NodeCapReached bool
+}
+
+// upperPruneEnabled は searchDepth の上限側の枝刈り(M54-03)を有効にするかである。
+// ★本番では常に true。テストが枝刈りの有無で結果が同一であることを確かめるためだけに var とする
+// (engineSafetyCap ・runEngine と同じ流儀)。
+var upperPruneEnabled = true
 
 // NBand は N の受理帯 [Lo, Hi](両端含む)を表す。Options.Band で用いる。
 // エンジンは Lo が負の帯も受理する(一般の帯として。gap モードの帯は gapBand が返す [active + Gmin, active + Gmax] で正)。
@@ -145,6 +165,8 @@ var (
 //
 // 入力エラー(負の knockdownAdvantage、非正の target.Startup / target.Active)の
 // ときのみ error を返す。取り消しを見ない(要求の取り消しで止めたいときは SuggestContext)。
+// ★opt.MaxNodes を設定すると、上限に達したとき一部の行だけを返すが、Suggest ・SuggestContext は
+// 達したことを返さない。打ち切りを知る必要があるなら SuggestContextWithStats を使うこと(M54-03)。
 func Suggest(knockdownAdvantage int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
 	return SuggestContext(context.Background(), knockdownAdvantage, moves, target, opt)
 }
@@ -155,14 +177,24 @@ func Suggest(knockdownAdvantage int, moves []Move, target Target, opt Options) (
 // 途中で止まり、ctx.Err() をそのまま返す(errors.Is(err, context.Canceled) が成り立つ)。
 // 取り消されない限り、結果は Suggest と同じ行が同じ順で出る。
 func SuggestContext(ctx context.Context, knockdownAdvantage int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
+	results, _, err := SuggestContextWithStats(ctx, knockdownAdvantage, moves, target, opt)
+	return results, err
+}
+
+// SuggestContextWithStats は SuggestContext と同じ計算をし、探索の統計(SearchStats)も返す(M54-03)。
+//
+// opt.MaxNodes に到達したら探索を止め、それまでに見つかった提案と NodeCapReached=true を返す
+// (誤りにはしない)。取り消されたら SuggestContext と同じく ctx.Err() を返す。
+func SuggestContextWithStats(ctx context.Context, knockdownAdvantage int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
+	var stats SearchStats
 	if knockdownAdvantage < 0 {
-		return nil, ErrNegativeAdvantage
+		return nil, stats, ErrNegativeAdvantage
 	}
 	if target.Startup <= 0 {
-		return nil, ErrInvalidTargetStartup
+		return nil, stats, ErrInvalidTargetStartup
 	}
 	if target.Active <= 0 {
-		return nil, ErrInvalidTargetActive
+		return nil, stats, ErrInvalidTargetActive
 	}
 
 	// NMin < 1 は 1 に丸める(絞り込み設定であり不正入力ではない)。
@@ -183,7 +215,7 @@ func SuggestContext(ctx context.Context, knockdownAdvantage int, moves []Move, t
 	// 受理帯の幅 band = nHi − nLo。nLo > nHi なら band < 0 で解なし。
 	band := nHi - nLo
 	if band < 0 {
-		return results, nil
+		return results, stats, nil
 	}
 
 	// 予算 budgetMax = KA + 2 − nLo − 発生。これを空振り全体フレーム合計 sumF で埋め、
@@ -192,7 +224,7 @@ func SuggestContext(ctx context.Context, knockdownAdvantage int, moves []Move, t
 	budgetMax := knockdownAdvantage + 2 - nLo - target.Startup
 	if budgetMax < 0 {
 		// 起き上がり窓より手前にしか当たらない。解なし。
-		return results, nil
+		return results, stats, nil
 	}
 
 	candidates := sanitize(moves)
@@ -207,22 +239,23 @@ func SuggestContext(ctx context.Context, knockdownAdvantage int, moves []Move, t
 		if probe.check() {
 			break
 		}
-		cont := searchDepth(candidates, 0, budgetMax, k, nil, knockdownAdvantage, target, nLo, band, opt, &results, probe)
+		cont := searchDepth(candidates, 0, budgetMax, k, nil, knockdownAdvantage, target, nLo, band, opt, &results, probe, &stats)
 		if !cont {
 			break
 		}
 	}
 	if probe.err != nil {
-		return nil, probe.err
+		return nil, stats, probe.err
 	}
 
-	return results, nil
+	return results, stats, nil
 }
 
 // sanitize は非正フレームの技を除去し、完全重複(同一 Name かつ同一 TotalFrames)を
 // 1 件にまとめ、全体フレーム昇順(同値は Name 昇順)に整列した候補を返す。
-// 昇順整列は探索の枝刈り(残予算を超えた時点で打ち切り)と
-// 提案内 Fillers の正準順を成立させるために必須。
+// 昇順整列は探索の枝刈り(残予算を超えた時点で打ち切り ・下限枝刈り ・上限枝刈り)と
+// 提案内 Fillers の正準順を成立させるために必須。★上限枝刈り(M54-03)は「末尾が最大」に頼る。
+// 並びを変えるときは searchDepth の上限枝刈りの前提も確かめること。
 func sanitize(moves []Move) []Move {
 	seen := make(map[Move]struct{}, len(moves))
 	out := make([]Move, 0, len(moves))
@@ -264,9 +297,16 @@ func computeMaxDepth(budgetMax int, candidates []Move, maxFillers int) int {
 
 // searchDepth はちょうど depth 手の空振りで remaining を受理帯 [0, band] に収める
 // 組み合わせを深さ優先で探索し、見つかるたび results へ追加する。
-// 戻り値 false は「MaxResults 到達、または要求の取り消し(probe.err に保持)につき
-// 探索を打ち切るべき」を表す(取り消しは M47-03)。
-func searchDepth(candidates []Move, start, remaining, depth int, current []Move, ka int, target Target, nLo, band int, opt Options, results *[]Suggestion, probe *cancelProbe) bool {
+// 戻り値 false は「MaxResults 到達、要求の取り消し(probe.err に保持)、または節数の上限
+// (opt.MaxNodes。stats.NodeCapReached に保持)につき探索を打ち切るべき」を表す
+// (取り消しは M47-03、節数の上限は M54-03)。
+func searchDepth(candidates []Move, start, remaining, depth int, current []Move, ka int, target Target, nLo, band int, opt Options, results *[]Suggestion, probe *cancelProbe, stats *SearchStats) bool {
+	// 節数の上限(M54-03)。1 呼び出し＝1 節。上限を超える節は展開せずに打ち切る。
+	if opt.MaxNodes > 0 && stats.Nodes >= opt.MaxNodes {
+		stats.NodeCapReached = true
+		return false
+	}
+	stats.Nodes++
 	if opt.MaxResults > 0 && len(*results) >= opt.MaxResults {
 		return false
 	}
@@ -296,6 +336,16 @@ func searchDepth(candidates []Move, start, remaining, depth int, current []Move,
 	if start < len(candidates) && remaining < candidates[start].TotalFrames*depth {
 		return true
 	}
+	// 上限枝刈り(M54-03・監査 F-02): 最大全体フレームを depth 回重ねても remaining が
+	// 帯の上限 band を超えたまま(final remaining > band)なら無駄。下限枝刈りと対称である。
+	// ★結果を変えない理由: 1 手は最大でも candidates[len-1](昇順整列の末尾＝どの範囲でも真の最大)
+	// しか remaining を減らさないため、残り depth 手を置いた葉の remaining は必ず
+	// remaining − 最大×depth 以上になる。それが band を超えるなら、この部分木の葉はすべて
+	// 受理帯の外であり、受理される行を 1 つも含まない。切るのは行を生まない部分木だけで、
+	// 残る部分木の訪問順は変わらないため、行の集合も順も(MaxResults で止まる位置も)変わらない。
+	if upperPruneEnabled && len(candidates) > 0 && remaining-candidates[len(candidates)-1].TotalFrames*depth > band {
+		return true
+	}
 	for i := start; i < len(candidates); i++ {
 		if candidates[i].TotalFrames > remaining {
 			break // 昇順整列のため、以降はすべて残予算を超える
@@ -309,7 +359,7 @@ func searchDepth(candidates []Move, start, remaining, depth int, current []Move,
 		if !opt.AllowRepeat {
 			next = i + 1
 		}
-		cont := searchDepth(candidates, next, remaining-candidates[i].TotalFrames, depth-1, current, ka, target, nLo, band, opt, results, probe)
+		cont := searchDepth(candidates, next, remaining-candidates[i].TotalFrames, depth-1, current, ka, target, nLo, band, opt, results, probe, stats)
 		current = current[:len(current)-1]
 		if !cont {
 			return false
