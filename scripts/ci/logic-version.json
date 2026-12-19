@@ -9,7 +9,7 @@
     "scripts/wasm"
   ],
   "trees": {
-    "internal": "d9e59035feea38eaee0cc60a4f92eceb8ca9455fc93e7daffe40e6f08b32094b",
+    "internal": "bc57d5fe2cdc6a0e731be60475618c8396bce3929caac11f064f2e4acfe61f9e",
     "engine": "536fb246b93ef1a84fb6c84bbef9da98363bbe87f3c1cba87d1bcb7375012531",
     "cmd": "b989ab8078f5afc4a9304755ea3714ef8458b40e1f152f4619b5dd48cece44c1",
     "go.mod": "d908734d52849379f7e5873ed0a367d6573f9328c59163eafe961dae8ece89ae",
@@ -18,11 +18,11 @@
   },
   "kinds": {
     "oracle": {
-      "version": 5,
+      "version": 6,
       "chars": {}
     },
     "wasm": {
-      "version": 5,
+      "version": 6,
       "chars": {}
     }
   },
@@ -255,6 +255,19 @@
         "go.mod"
       ],
       "reason": "go の行を 1.26.11→1.26.12 に上げた(GO-2026-7052: net/http の HTTP/2 と ReverseProxy が大量の trailer で CPU を使い切りうる。ローカル版が該当、WASM は該当なし)。計算のコードは変えていない。Go の版が変わったので CI で全部回し直す"
+    },
+    {
+      "at": "2026-12-19T09:53:19Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal"
+      ],
+      "reason": "公開版 0.5.0 の探索の上限側の枝刈り(setplay.go。結果を変えない)と、本家の当てる技の種別 special_rush(判定だけ。データは未取り込み)。起き攻めの表は全キャラ KA 0〜100 で同一"
     }
   ]
 }

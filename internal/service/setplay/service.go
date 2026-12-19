@@ -97,12 +97,15 @@ const (
 	TargetTypeThrow             = "throw"              // 投げ
 	TargetTypeNormalRush        = "normal_rush"        // 通常技(ラッシュ版)
 	TargetTypeUniqueRush        = "unique_rush"        // 特殊技(ラッシュ版)
-	// 元技が special 等のラッシュ版・その他の派生種別は提供しない("" 扱い)。
+	TargetTypeSpecialRush       = "special_rush"       // 必殺技(ラッシュ版)。本家 M54-04。弾 ・非弾を分けない
+	// 元技が super_art 等のラッシュ版・その他の派生種別は提供しない("" 扱い)。
+	// ★単体版: special_rush はエンジン側だけ先に入れた(本家 M54-04 の判定の移植)。必殺技のラッシュ版の行は
+	// 公開版 tacpendium のデータに入ってから取り込む(HANDOVER D2)。画面の種別の選択肢には、データと一緒に足す。
 )
 
 // isRushTargetType は rush 種別か。rush は is_derived=true が正常なため列挙時に除外しない。
 func isRushTargetType(t string) bool {
-	return t == TargetTypeNormalRush || t == TargetTypeUniqueRush
+	return t == TargetTypeNormalRush || t == TargetTypeUniqueRush || t == TargetTypeSpecialRush
 }
 
 // SuggestSort は並べ替えモード。
@@ -166,7 +169,7 @@ type SuggestParams struct {
 }
 
 // moveTargetType は category + is_projectile(+ rush は元技 category)から対象種別キーを返す。
-// 提供しない種別(super_art / system / 元 special のラッシュ等)は "" を返す。
+// 提供しない種別(super_art / system / 元 super_art 等のラッシュ)は "" を返す。
 // catByID は同キャラ move の id→category マップ(rush_variant の元技分類に使う)。
 func moveTargetType(mc setplayrepo.MoveCandidate, catByID map[int64]string) string {
 	switch mc.Category {
@@ -182,7 +185,8 @@ func moveTargetType(mc setplayrepo.MoveCandidate, catByID map[int64]string) stri
 		}
 		return TargetTypeSpecial
 	case model.MoveCategoryRushVariant:
-		// 元技のカテゴリで rush 種別を判定する(元 normal→normal_rush、元 unique→unique_rush)。
+		// 元技のカテゴリで rush 種別を判定する(元 normal→normal_rush、元 unique→unique_rush、
+		// 元 special→special_rush〔本家 M54-04。弾 ・非弾を分けない〕)。
 		if mc.OriginalMoveID == nil {
 			return ""
 		}
@@ -191,8 +195,10 @@ func moveTargetType(mc setplayrepo.MoveCandidate, catByID map[int64]string) stri
 			return TargetTypeNormalRush
 		case model.MoveCategoryUnique:
 			return TargetTypeUniqueRush
+		case model.MoveCategorySpecial:
+			return TargetTypeSpecialRush
 		default:
-			return "" // 元 special 等のラッシュは提供しない
+			return "" // 元 super_art 等のラッシュは提供しない
 		}
 	default:
 		return ""
@@ -775,7 +781,7 @@ func collectTargets(cands []setplayrepo.MoveCandidate, parentsByChild map[int64]
 		//   同時に更新すること。
 		ttype := moveTargetType(m, catByID)
 		if ttype == "" || !typeSet[ttype] {
-			continue // 選択された種別以外(system/SA/元 special ラッシュ等の "" を含む)は対象外
+			continue // 選択された種別以外(system/SA/元 super_art のラッシュ等の "" を含む)は対象外
 		}
 		// M19-05: target ゲートを is_derived / is_aerial 依存から
 		// basis ＋ 親参照 ＋ air フラグ導出へ切り替えた(M19-DESIGN-07 §3)。
