@@ -65,7 +65,8 @@
       "upstreamLanguages": "更新了 Tacpendium（主程式）的語言說明：主程式現已支援日語、英語、中文和韓語",
       "arjun": "支援 Arjun。目標連段(5MP~5HP(TC))與空中招式(j.)的標記改為與 Tacpendium 一致",
       "meatyAdvantage": "壓起身推薦會顯示壓制時的有利幀（防禦/命中）。點選站名可重置條件",
-      "kaGuide": "在擊倒後的有利幀一欄加入“這是什麼？”，附測量方法圖示和示例試算按鈕"
+      "kaGuide": "在擊倒後的有利幀一欄加入“這是什麼？”，附測量方法圖示和示例試算按鈕",
+      "safeJumpMode": "安全跳改為第 4 個模式（選擇種類後點“生成推薦”。以前的分享 URL 也能照常開啟）。可從條件錯誤跳到對應輸入框"
     }
   },
   "settings": {
@@ -123,6 +124,7 @@
     "hitOnActive": "持續第{{n}}幀命中",
     "meatyAdvantage": "防禦 {{block}} / 命中 {{hit}}",
     "truncated": "候選過多，僅計算了一部分。請縮小條件",
+    "truncatedSearchLimit": "計算量已達上限，僅顯示部分結果。請縮小條件",
     "notSearched": "請設定條件並按下“生成推薦”",
     "generate": "生成推薦",
     "reset": "重置條件",
@@ -137,6 +139,7 @@
     "modeMeaty": "壓起身",
     "modeGap": "故意留空",
     "modeFiller": "調整有利",
+    "modeSafeJump": "安全跳",
     "gapRangeLabel": "空揮位置",
     "gapRangePrefix": "起身前",
     "gapRangeUnit": "幀",
@@ -172,6 +175,7 @@
     "fillerRemainNotBelowKnockdown": "調整後的有利不小於有利幀，無法放置銜接",
     "remainAfterFiller": "剩餘{{remain}}F",
     "safeJumpLegend": "安全跳",
+    "safeJumpHelp": "以所選安全跳的數值作為“調整後的有利”，用與調整有利相同的計算尋找銜接。",
     "safeJumpButton": "{{kind}}(+{{value}})",
     "safeJumpUnavailable": "此角色未登記安全跳的數值，無法推薦安全跳",
     "safeJumpRowLabel": "{{kind}}(剩餘{{remain}}F)",

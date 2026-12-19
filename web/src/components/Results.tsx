@@ -8,7 +8,7 @@ import { hasAppliedFilters, type Conditions } from "../lib/conditions";
 import { PAGE_SIZE, REASON_KNOCKDOWN_NEGATIVE, REASON_REMAIN_NOT_BELOW_KNOCKDOWN } from "../lib/constants";
 import type { NotationKind } from "../lib/data";
 import type { SuggestOutcome } from "../lib/engineClient";
-import type { Item } from "../lib/engineTypes";
+import { TRUNCATED_REASON_SEARCH_LIMIT, type Item } from "../lib/engineTypes";
 import { copyText, itemKey, recipeText, type MovesByCode } from "../lib/notation";
 import type { LoadedVotes } from "../lib/votes";
 import type { VoteValue } from "../shared/api";
@@ -98,7 +98,7 @@ export function Results({ run, onCancel, movesByCode, notation, myVotes, onVote,
   }
 
   const { conditions: c, outcome, fromCache, votes } = run;
-  const { items, totalFound, truncated, reason } = outcome.result;
+  const { items, totalFound, truncated, truncatedReason, reason } = outcome.result;
   const filtered = hasAppliedFilters(c);
   // 隠したものを除いてから PAGE_SIZE 件ずつ出す(隠すと次の行が繰り上がる)。
   const remaining = hidden.size === 0 ? items : items.filter((it) => !hidden.has(it.recipeKey));
@@ -186,10 +186,11 @@ export function Results({ run, onCancel, movesByCode, notation, myVotes, onVote,
           )}
         </>
       )}
-      {/* 安全上限に達した(数え切れていない)ときだけ。limit で切っただけの状態とは区別する。 */}
+      {/* 安全上限に達した(数え切れていない)ときだけ。limit で切っただけの状態とは区別する。
+          探索の節数の上限(公開版 0.5.0)に当たったときだけ、その文言にする(ローカル版の大きな KA で起きうる)。 */}
       {truncated && (
         <p className="warn" data-testid="truncated">
-          {t("setplay.truncated")}
+          {t(truncatedReason === TRUNCATED_REASON_SEARCH_LIMIT ? "setplay.truncatedSearchLimit" : "setplay.truncated")}
         </p>
       )}
     </section>

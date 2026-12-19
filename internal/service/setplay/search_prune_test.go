@@ -13,9 +13,10 @@ import (
 //     upperPruneEnabled を切り替えて、枝刈りの有無で出力が同一であることを確かめる。
 //  2. 探索の節数の上限(Options.MaxNodes)——到達したら止まり、それまでに見つかった行を返すこと。
 //
-// ★単体版はサービスに節数の上限(engineNodeCap)をまだ入れていない(Options.MaxNodes は 0 ＝上限なし)。
-// そのため、本家のサービス側の試験(実データの DB ・engineNodeCap ・TruncatedReason)は移していない。
-// 実データで結果が変わらないことは、engine/ の適合性試験(conformance)と golden が見る。
+//  3. サービスの節数の上限(engineNodeCap)——エンジンへ渡し、到達したら truncated ＋ TruncatedReasonSearchLimit を返すこと。
+//
+// ★本家の試験のうち、DB(実データ)を使うもの(枝刈りの有無の比べ・重い KA)は移していない。単体版に DB は無い。
+// 実データで結果が変わらないことは、engine/ の適合性試験(conformance)・golden と、起き攻めの表の作り直しで見た。
 
 // withUpperPrune は枝刈りの有無を切り替えて f を回し、元へ戻す。
 func withUpperPrune(t *testing.T, on bool, f func()) {
@@ -168,5 +169,70 @@ func TestMaxNodes_CancelStillWins(t *testing.T) {
 	res, _, err := SuggestContextWithStats(ctx, 80, moves, target, opt)
 	if err != context.Canceled || res != nil {
 		t.Fatalf("取り消しが効かない: err=%v 行=%d", err, len(res))
+	}
+}
+
+// --- 2. 節数の上限(サービス) ---
+
+// engineNodeCap に当たると truncated ＋ 理由が立つ ／ 当たらなければ理由は空。3 つのモードすべて。
+func TestSuggestForCombo_NodeCap_SetsTruncatedReason(t *testing.T) {
+	for _, params := range []SuggestParams{
+		{Mode: ModeMeaty, TargetTypes: allTypes()},
+		{Mode: ModeGap, TargetTypes: allTypes()},
+		{Mode: ModeFiller, Remain: 4},
+	} {
+		t.Run(params.Mode, func(t *testing.T) {
+			svc := newServiceWithDerivations(newCombo(ptr(heavyKA)), heavyMoves(), nil, nil)
+			free, err := svc.SuggestForCombo(context.Background(), 1, params)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if free.TruncatedReason != "" {
+				t.Fatalf("既定の上限で理由が立った(この入力は上限に当たらないはず): %q", free.TruncatedReason)
+			}
+
+			orig := engineNodeCap
+			t.Cleanup(func() { engineNodeCap = orig })
+			engineNodeCap = 20
+			capped, err := svc.SuggestForCombo(context.Background(), 1, params)
+			if err != nil {
+				t.Fatalf("上限に当たっても誤りにしない: %v", err)
+			}
+			if !capped.Truncated || capped.TruncatedReason != TruncatedReasonSearchLimit {
+				t.Errorf("上限で truncated=%v reason=%q(want true ・%q)", capped.Truncated, capped.TruncatedReason, TruncatedReasonSearchLimit)
+			}
+			if capped.TotalFound > free.TotalFound {
+				t.Errorf("上限で止めたのに行が増えた: %d > %d", capped.TotalFound, free.TotalFound)
+			}
+		})
+	}
+}
+
+// サービスは engineNodeCap をエンジンへ渡している(3 つのモードすべて)。
+func TestSuggestForCombo_PassesNodeCapToEngine(t *testing.T) {
+	for _, params := range []SuggestParams{
+		{Mode: ModeMeaty, TargetTypes: allTypes()},
+		{Mode: ModeGap, TargetTypes: allTypes()},
+		{Mode: ModeFiller, Remain: 4},
+	} {
+		t.Run(params.Mode, func(t *testing.T) {
+			orig := runEngine
+			t.Cleanup(func() { runEngine = orig })
+			calls := 0
+			runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
+				calls++
+				if opt.MaxNodes != engineNodeCap {
+					t.Errorf("エンジンへ渡した MaxNodes=%d(want engineNodeCap=%d)", opt.MaxNodes, engineNodeCap)
+				}
+				return orig(ctx, ka, moves, target, opt)
+			}
+			svc := newServiceWithDerivations(newCombo(ptr(43)), heavyMoves(), nil, nil)
+			if _, err := svc.SuggestForCombo(context.Background(), 1, params); err != nil {
+				t.Fatal(err)
+			}
+			if calls == 0 {
+				t.Fatal("エンジンが呼ばれていない")
+			}
+		})
 	}
 }

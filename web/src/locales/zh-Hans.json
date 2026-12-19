@@ -65,7 +65,8 @@
       "upstreamLanguages": "更新了 Tacpendium（主程序）的语言说明：主程序现已支持日语、英语、中文和韩语",
       "arjun": "支持 Arjun。目标连段(5MP~5HP(TC))与空中招式(j.)的标记改为与 Tacpendium 一致",
       "meatyAdvantage": "压起身推荐会显示压制时的有利帧（防御/命中）。点击站名可重置条件",
-      "kaGuide": "在击倒后的有利帧一栏加入“这是什么？”，附测量方法图示和示例试算按钮"
+      "kaGuide": "在击倒后的有利帧一栏加入“这是什么？”，附测量方法图示和示例试算按钮",
+      "safeJumpMode": "安全跳改为第 4 个模式（选择种类后点“生成推荐”。以前的分享 URL 也能照常打开）。可从条件错误跳到对应输入框"
     }
   },
   "settings": {
@@ -123,6 +124,7 @@
     "hitOnActive": "持续第{{n}}帧命中",
     "meatyAdvantage": "防御 {{block}} / 命中 {{hit}}",
     "truncated": "候选过多，仅计算了一部分。请缩小条件",
+    "truncatedSearchLimit": "计算量已达上限，仅显示部分结果。请缩小条件",
     "notSearched": "请设置条件并按下“生成推荐”",
     "generate": "生成推荐",
     "reset": "重置条件",
@@ -137,6 +139,7 @@
     "modeMeaty": "压起身",
     "modeGap": "故意留空",
     "modeFiller": "调整有利",
+    "modeSafeJump": "安全跳",
     "gapRangeLabel": "空挥位置",
     "gapRangePrefix": "起身前",
     "gapRangeUnit": "帧",
@@ -172,6 +175,7 @@
     "fillerRemainNotBelowKnockdown": "调整后的有利不小于有利帧，无法放置衔接",
     "remainAfterFiller": "剩余{{remain}}F",
     "safeJumpLegend": "安全跳",
+    "safeJumpHelp": "以所选安全跳的数值作为“调整后的有利”，用与调整有利相同的计算寻找衔接。",
     "safeJumpButton": "{{kind}}(+{{value}})",
     "safeJumpUnavailable": "此角色未登记安全跳的数值，无法推荐安全跳",
     "safeJumpRowLabel": "{{kind}}(剩余{{remain}}F)",

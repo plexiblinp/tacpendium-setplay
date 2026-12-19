@@ -8,6 +8,7 @@ import {
   parseIntInRange,
   parseSearch,
   toEngineQuery,
+  uiModeOf,
   type Conditions,
 } from "./conditions";
 import { KA_MAX_LOCAL } from "./constants";
@@ -78,9 +79,28 @@ describe("URL(共有)", () => {
   it("既定値は書かない", () => {
     expect(conditionsToSearch(defaultConditions("ryu", 40))).toBe("c=ryu&ka=40");
   });
-  it("安全飛びは有利調整のときだけ読む", () => {
-    expect(parseSearch("c=ryu&ka=60&mode=filler&sj=true", KNOWN).conditions?.safeJump).toBe("true");
+  it("安全飛びは 4 つ目のモード(mode=safe_jump)。書くのは新しい形", () => {
+    const c = { ...defaultConditions("ryu", 60), mode: "filler" as const, remain: 43, safeJump: "true" as const };
+    expect(conditionsToSearch(c)).toBe("c=ryu&ka=60&mode=safe_jump&remain=43&sj=true");
+    expect(parseSearch(conditionsToSearch(c), KNOWN)).toEqual({ conditions: c, rejected: [] });
+    expect(uiModeOf(c)).toBe("safe_jump");
+    expect(uiModeOf({ ...c, safeJump: null })).toBe("filler");
+  });
+  it("古い共有 URL(mode=filler&sj=…)は、新しい URL と同じ条件で読む", () => {
+    for (const kind of ["f5", "f6", "true"]) {
+      const oldUrl = parseSearch(`c=ryu&ka=60&mode=filler&remain=7&sj=${kind}`, KNOWN);
+      const newUrl = parseSearch(`c=ryu&ka=60&mode=safe_jump&remain=7&sj=${kind}`, KNOWN);
+      expect(oldUrl.rejected).toEqual([]);
+      expect(oldUrl.conditions).toEqual(newUrl.conditions);
+      expect(oldUrl.conditions).toMatchObject({ mode: "filler", safeJump: kind });
+      // 開き直すと新しい形の URL になる。
+      expect(conditionsToSearch(oldUrl.conditions!)).toContain("mode=safe_jump");
+    }
+  });
+  it("安全飛びは種類(sj)と組。種類の無い mode=safe_jump はモードを既定に戻し、重ねる・汚連携の sj は捨てる", () => {
+    expect(parseSearch("c=ryu&ka=60&mode=safe_jump", KNOWN)).toEqual({ conditions: defaultConditions("ryu", 60), rejected: ["mode"] });
     expect(parseSearch("c=ryu&ka=60&sj=true", KNOWN).conditions?.safeJump).toBeNull();
+    expect(parseSearch("c=ryu&ka=60&mode=gap&sj=true", KNOWN).rejected).toEqual(["sj"]);
   });
   it("キャラ・KA が無い・誤り・知らないキャラなら条件にしない", () => {
     expect(parseSearch("", KNOWN).conditions).toBeNull();
@@ -140,6 +160,7 @@ describe("URL の検査(画面の欄と揃える)", () => {
     const forms: FormState[] = [
       { ...base, nMinText: "1000" },
       { ...base, mode: "filler", remainText: "150" },
+      { ...base, mode: "safe_jump", safeJumpKind: "f6" },
       { ...base, gMinText: "5", gMaxText: "3" }, // 重ねるで、隠れた汚連携の欄が 5〜3
       { ...base, mode: "gap", nMinText: "5", nMaxText: "3" }, // 汚連携で、隠れた重ねるの欄が 5〜3
       { ...base, mode: "gap", blockSafeOnly: true, approachOnly: true },
@@ -148,7 +169,7 @@ describe("URL の検査(画面の欄と揃える)", () => {
       { ...base, nMinText: "3", nMaxText: "", sort: "target", chainCancelOnly: true, includeZeroDamage: true },
     ];
     for (const f of forms) {
-      const c = validateForm(f).conditions;
+      const c = validateForm(f, undefined, { f5: 42, f6: 41, true: 43 }).conditions;
       expect(c, JSON.stringify(f)).not.toBeNull();
       if (c == null) continue;
       const r = parseSearch(conditionsToSearch(c), KNOWN);

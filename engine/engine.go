@@ -91,10 +91,13 @@ type Item struct {
 
 // Response は提案の結果(本家の SuggestionsResponse と同じ形)。
 type Response struct {
-	Items      []Item `json:"items"`
-	Truncated  bool   `json:"truncated"`
-	TotalFound int    `json:"totalFound"`
-	Reason     string `json:"reason,omitempty"`
+	Items     []Item `json:"items"`
+	Truncated bool   `json:"truncated"`
+	// TruncatedReason は打ち切りの理由(公開版 0.5.0 ＝本家 M54-03 の truncatedReason)。探索の節数の上限に
+	// 到達したときだけ "search_limit"。ほかの上限だけのときは省く(truncated は true のまま)。
+	TruncatedReason string `json:"truncatedReason,omitempty"`
+	TotalFound      int    `json:"totalFound"`
+	Reason          string `json:"reason,omitempty"`
 }
 
 // noSuchMoveID は target_move がキャラに無いときに渡す ID。moves DB の ID は 1 から振るので、どの技にも当たらない。
@@ -147,9 +150,10 @@ func toResponse(res *setplay.SuggestResult) *Response {
 		}
 	}
 	return &Response{
-		Items:      items,
-		Truncated:  res.Truncated,
-		TotalFound: res.TotalFound,
-		Reason:     res.Reason,
+		Items:           items,
+		Truncated:       res.Truncated,
+		TruncatedReason: res.TruncatedReason,
+		TotalFound:      res.TotalFound,
+		Reason:          res.Reason,
 	}
 }

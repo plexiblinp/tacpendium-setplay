@@ -24,8 +24,9 @@ const (
 // 打ち切り関連(§4.3)。「エンジンは安全上限まで全列挙 → グルーがランキング →
 // 上位 limit 件を返す」構造。
 //
-// ★truncated(=「数え切れていない」)を立てる上限は 3 つ(M47-03 で 2 つ足した)——
-// engineSafetyCap ／ maxChainUnits ／ maxChainLen。どれかに到達したら truncated=true。
+// ★truncated(=「数え切れていない」)を立てる上限は 4 つ(M47-03 で 2 つ、M54-03 で 1 つ足した)——
+// engineSafetyCap ／ maxChainUnits ／ maxChainLen ／ engineNodeCap。どれかに到達したら truncated=true。
+// engineNodeCap に到達したときだけ、理由 TruncatedReasonSearchLimit も返す(M54-03)。
 // 立てないもの＝limit 切り(defaultLimit / maxLimit。totalFound と「さらに表示」で示す)／
 // MaxFillers(1 提案の繋ぎの数の上限＝提案の形の定義。条件を絞っても変わらないため
 // 「数え切れていない」には含めない＝M47-03 の Plan で開発者が選んだ)。
@@ -41,10 +42,23 @@ const (
 //     優先で表示(ランキング後に切るため隠れるのは価値の低い分=§4.3 設計意図)。
 var engineSafetyCap = 6000
 
+// engineNodeCap はエンジン 1 回(当てる技 1 つ、繋ぎだけモードは 1 回)あたりの探索の節の数の上限である(M54-03)。
+// 到達したらその探索を止め、それまでに見つかった行を使い、truncated=true ＋ TruncatedReasonSearchLimit を返す。
+// ★値は開発者の決定(M54-03 の Plan・2026-11-12)。全 32 キャラ × 3 モードの計測で、KA ≤ 150 では
+// 1 回も到達しない(1 回あたりの最大は約 346 万節)。KA 200〜1000 の 1 要求の最悪は、
+// エンジンだけ ・既定の当てる技の種別で約 2.8 秒、SuggestForCombo の全体(後段の組み立て ・並べ替えを含む)では
+// アキ KA 300 で約 4.7 秒だった(計測は docs/progress/M54-03-completion-report.md §2.1 ・§3.2)。
+// ★上限はエンジン 1 回あたりであり、1 要求の時間は「当てる技の数 × 上限」で決まる＝要求全体の上限ではない。
+// 当てる技の種別を増やすと技の数が増え、時間も伸びる。
+// 節の数は環境の速さに依らないため、時間の上限ではなくこれにした。
+// テストで打ち切り挙動を確認するため var。
+var engineNodeCap = 20_000_000
+
 // runEngine はサービスが計算の本体(エンジン)を呼ぶ入口である(M47-03)。
 // ★要求の ctx を必ずエンジンへ渡すため、サービスの経路(meaty ／ gap ／ filler)はすべてここを通す。
 // テストで「すべての経路が要求の ctx をエンジンへ渡している」ことを確かめるため var とする。
-var runEngine = SuggestContext
+// M54-03 で探索の統計(節数の上限に到達したか)も受け取る形にした。
+var runEngine = SuggestContextWithStats
 
 const (
 	defaultLimit = 200
@@ -78,6 +92,11 @@ const ReasonKnockdownNegative = "knockdown_advantage_negative"
 // ReasonRemainNotBelowKnockdown は繋ぎだけモードで Remain ≥ KA のとき、提案 0 件の理由として
 // 返す(M47-04)。繋ぎを 1 つも置けない(Remain＝KA は繋ぎ 0 個、Remain＞KA は予算が負)。
 const ReasonRemainNotBelowKnockdown = "remain_not_below_knockdown"
+
+// TruncatedReasonSearchLimit は、探索の節の数の上限(engineNodeCap)に到達して打ち切ったときに
+// SuggestResult.TruncatedReason へ載せる理由である(M54-03)。他の上限(engineSafetyCap ・maxChainUnits ・
+// maxChainLen)だけに到達したときは理由を空のままにする(画面は既存の打ち切りの文言を出す)。
+const TruncatedReasonSearchLimit = "search_limit"
 
 // エラーセンチネル。
 //
@@ -252,10 +271,14 @@ type proposalPart struct {
 type SuggestResult struct {
 	// Proposals はランキング後に上位 limit 件へ絞った提案。
 	Proposals []Proposal
-	// Truncated は安全上限に到達し「数え切れていない」ときのみ true。安全上限は 3 つ——
-	// エンジンの engineSafetyCap ／ 繋ぎの単位の構築の maxChainUnits ・maxChainLen(後 2 つは M47-03)。
+	// Truncated は安全上限に到達し「数え切れていない」ときのみ true。安全上限は 4 つ——
+	// エンジンの engineSafetyCap ／ 繋ぎの単位の構築の maxChainUnits ・maxChainLen(M47-03)／
+	// 探索の節の数の engineNodeCap(M54-03)。
 	// limit で切っただけの状態は Truncated にしない(§4.3.2-3)。MaxFillers(提案の形の定義)も含めない。
 	Truncated bool
+	// TruncatedReason は打ち切りの理由。engineNodeCap に到達したときだけ TruncatedReasonSearchLimit、
+	// それ以外は空(M54-03)。空でないときは Truncated も必ず true である。
+	TruncatedReason string
 	// TotalFound はランキング対象となった総解数(limit で切る前)。UI の件数表示・
 	// 「さらに表示」の要否判定に使う(§4.3)。
 	TotalFound int
@@ -326,12 +349,18 @@ func (s *service) suggestFillerOnly(ctx context.Context, ka int, params SuggestP
 	opt := DefaultOptions()
 	opt.NMin = 1
 	opt.MaxResults = engineSafetyCap
+	opt.MaxNodes = engineNodeCap
 	dummy := Target{Name: fillerOnlyTargetCode, Startup: params.Remain + 1, Active: 1}
-	suggestions, err := runEngine(ctx, ka, fillers, dummy, opt)
+	suggestions, stats, err := runEngine(ctx, ka, fillers, dummy, opt)
 	if err != nil {
 		return nil, fmt.Errorf("suggest filler only: %w", err)
 	}
 	truncated := unitsTruncated || (opt.MaxResults > 0 && len(suggestions) >= opt.MaxResults)
+	truncatedReason := ""
+	if stats.NodeCapReached {
+		truncated = true
+		truncatedReason = TruncatedReasonSearchLimit
+	}
 
 	probe := newCancelProbe(ctx)
 	proposals := make([]Proposal, 0, len(suggestions))
@@ -366,7 +395,7 @@ func (s *service) suggestFillerOnly(ctx context.Context, ka int, params SuggestP
 		proposals = proposals[:limit]
 	}
 
-	return &SuggestResult{Proposals: proposals, Truncated: truncated, TotalFound: totalFound}, nil
+	return &SuggestResult{Proposals: proposals, Truncated: truncated, TruncatedReason: truncatedReason, TotalFound: totalFound}, nil
 }
 
 // buildFillerOnlyProposal は繋ぎだけの Suggestion を Proposal へ変換する(M47-04)。

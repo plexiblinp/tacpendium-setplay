@@ -65,7 +65,8 @@
       "upstreamLanguages": "Updated the note on Tacpendium's languages: the main app now supports Japanese, English, Chinese, and Korean",
       "arjun": "Added Arjun. Target combo (5MP~5HP(TC)) and airborne move (j.) notation now matches Tacpendium",
       "meatyAdvantage": "Meaty suggestions now show frame advantage on block/hit. Click the site name to reset the conditions",
-      "kaGuide": "Added \"What is this?\" to the knockdown advantage field, with a diagram of how to measure it and a button to try an example"
+      "kaGuide": "Added \"What is this?\" to the knockdown advantage field, with a diagram of how to measure it and a button to try an example",
+      "safeJumpMode": "Safe jump is now its own (fourth) mode: pick a kind, then press \"Generate suggestions\" (older shared URLs still open). Errors in the conditions now link to their fields"
     }
   },
   "settings": {
@@ -123,6 +124,7 @@
     "hitOnActive": "Hits on active frame {{n}}",
     "meatyAdvantage": "On block {{block}} / On hit {{hit}}",
     "truncated": "Too many candidates; only a subset was computed. Please narrow the conditions",
+    "truncatedSearchLimit": "The search reached its computation limit, so only part of the results is shown. Please narrow the conditions",
     "notSearched": "Set conditions and press \"Generate suggestions\"",
     "generate": "Generate suggestions",
     "reset": "Reset conditions",
@@ -137,6 +139,7 @@
     "modeMeaty": "Meaty",
     "modeGap": "Deliberate gap",
     "modeFiller": "Adjust advantage",
+    "modeSafeJump": "Safe jump",
     "gapRangeLabel": "Whiff timing",
     "gapRangePrefix": "from",
     "gapRangeUnit": "frames before wake-up",
@@ -172,6 +175,7 @@
     "fillerRemainNotBelowKnockdown": "The advantage after adjusting is not below the knockdown advantage, so no filler fits",
     "remainAfterFiller": "{{remain}}F left",
     "safeJumpLegend": "Safe jump",
+    "safeJumpHelp": "Uses the selected safe-jump value as the advantage after adjusting, and searches for fillers the same way as Adjust advantage.",
     "safeJumpButton": "{{kind}} (+{{value}})",
     "safeJumpUnavailable": "No safe-jump values are registered for this character, so safe jumps cannot be suggested",
     "safeJumpRowLabel": "{{kind}} ({{remain}}F left)",

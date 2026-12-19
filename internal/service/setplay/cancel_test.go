@@ -285,7 +285,7 @@ func TestService_AllPathsPassRequestCtxToEngine(t *testing.T) {
 			orig := runEngine
 			defer func() { runEngine = orig }()
 			calls, withReqCtx := 0, 0
-			runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
+			runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
 				calls++
 				if ctx.Value(ctxKey{}) == "req" {
 					withReqCtx++

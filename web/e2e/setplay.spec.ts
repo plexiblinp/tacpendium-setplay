@@ -92,11 +92,21 @@ test.describe("セットプレイ提案", () => {
     // 重ねない提案には有利を出さない。
     await expect(page.getByTestId("advantage")).toHaveCount(0);
 
-    await page.getByTestId("mode-filler").click();
+    // 安全飛びは 4 つ目のモード(公開版 0.5.0)。種類を選んで「提案を出す」。
+    await page.getByTestId("mode-safe_jump").click();
     await page.getByTestId("safe-jump-true").click();
+    await page.getByTestId("generate").click();
     await expect(page.getByTestId("frame-label").first()).toHaveText(/True safe jump \(43F left\)|真安全飛び\(残り43F\)/);
-    await expect(page).toHaveURL(/mode=filler/);
+    await expect(page).toHaveURL(/mode=safe_jump/);
     await expect(page).toHaveURL(/sj=true/);
+    // 古い共有 URL(mode=filler&sj=…)も、安全飛びのモードとして同じ結果で開く。
+    const rows = await page.getByTestId("result-row").count();
+    expect(rows).toBeGreaterThan(0);
+    await page.goto("/?c=ryu&ka=70&mode=filler&sj=true");
+    await expect(page.getByTestId("mode-safe_jump")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("frame-label").first()).toHaveText(/True safe jump \(43F left\)|真安全飛び\(残り43F\)/);
+    await expect(page.getByTestId("result-row")).toHaveCount(rows);
+    await expect(page.getByTestId("url-rejected")).toHaveCount(0);
 
     await page.getByTestId("mode-meaty").click();
     await page.getByTestId("filter-block-safe").check();

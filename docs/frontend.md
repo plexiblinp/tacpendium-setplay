@@ -47,11 +47,11 @@ pnpm e2e             # Playwright。dist を public/_headers どおりのヘッ�
 |---|---|---|
 | `c` | キャラ（manifest の code） | 必須 |
 | `ka` | KA（0〜100 の整数。ローカル版は 0 以上で上限なし＝`docs/local.md`） | 必須 |
-| `mode` | `meaty` / `gap` / `filler` | `meaty` |
+| `mode` | `meaty` / `gap` / `filler` / `safe_jump`（安全飛び。公開版 0.5.0 から 4 つ目のモード。計算は有利調整と同じ） | `meaty` |
 | `n_min` / `n_max` | 重ねる持続の位置（`n_max` 0 は上限なし） | 1 / 0 |
 | `g_min` / `g_max` | 汚連携の空振りの位置（1〜13） | 1 / 13 |
 | `remain` | 有利調整の「調整後の有利」 | 4 |
-| `sj` | 安全飛びの種類（`f5` / `f6` / `true`。有利調整のときだけ。remain はキャラの値で引き直す） | なし |
+| `sj` | 安全飛びの種類（`f5` / `f6` / `true`。`mode=safe_jump` と組。種類の無い `mode=safe_jump` はモードを既定に戻す。古い共有 URL の `mode=filler&sj=…` も安全飛びとして読む。remain はキャラの値で引き直す） | なし |
 | `types` | 当てる技の種別（カンマ区切り） | `normal,unique,special_projectile` |
 | `zero` / `approach` / `block_safe` / `chain` | ダメージ 0 を含める / 絞り込み 3 つ（`1` で ON） | OFF |
 | `move` | 「重ねる技」を「1 つの技を指定」で選んだ技（code） | なし |

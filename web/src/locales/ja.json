@@ -65,7 +65,8 @@
       "upstreamLanguages": "Tacpendium(本家)の対応言語の案内を更新。本家も日本語・英語・中国語・韓国語に対応しました",
       "arjun": "アルジュンに対応。ターゲットコンボ(5MP~5HP(TC))と空中から出す技(j.)の表記を本家に合わせて変更",
       "meatyAdvantage": "重ねる提案に、重ねたときの有利フレーム(ガード/ヒット)を表示。サイト名を押すと条件をリセット",
-      "kaGuide": "KA(ダウン後の有利フレーム)の欄に「これは何？」を追加。測り方の図と、例で試すボタン"
+      "kaGuide": "KA(ダウン後の有利フレーム)の欄に「これは何？」を追加。測り方の図と、例で試すボタン",
+      "safeJumpMode": "安全飛びを 4 つ目のモードに（種類を選んで「提案を出す」。以前の共有 URL もそのまま開けます）。条件の誤りから入力欄へ移れるように"
     }
   },
   "settings": {
@@ -123,6 +124,7 @@
     "hitOnActive": "持続{{n}}F目ヒット",
     "meatyAdvantage": "ガード {{block}} / ヒット {{hit}}",
     "truncated": "候補が多すぎるため一部のみ計算しています。条件を絞ってください",
+    "truncatedSearchLimit": "計算の量が上限に達したため、一部だけを表示しています。条件を絞ってください",
     "notSearched": "条件を指定して「提案を出す」を押してください",
     "generate": "提案を出す",
     "reset": "条件をリセット",
@@ -137,6 +139,7 @@
     "modeMeaty": "重ねる",
     "modeGap": "汚連携",
     "modeFiller": "有利調整",
+    "modeSafeJump": "安全飛び",
     "gapRangeLabel": "空振りの位置",
     "gapRangePrefix": "起き上がりの",
     "gapRangeUnit": "フレーム前",
@@ -172,6 +175,7 @@
     "fillerRemainNotBelowKnockdown": "調整後の有利が有利フレーム以上のため、繋ぎを置けません",
     "remainAfterFiller": "残り{{remain}}F",
     "safeJumpLegend": "安全飛び",
+    "safeJumpHelp": "選んだ安全飛びの値を「調整後の有利」にして、有利調整と同じ計算で繋ぎを探します。",
     "safeJumpButton": "{{kind}}(+{{value}})",
     "safeJumpUnavailable": "このキャラクターには安全飛びの値が登録されていないため、安全飛びは出せません",
     "safeJumpRowLabel": "{{kind}}(残り{{remain}}F)",

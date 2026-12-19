@@ -9,20 +9,20 @@
     "scripts/wasm"
   ],
   "trees": {
-    "internal": "bc57d5fe2cdc6a0e731be60475618c8396bce3929caac11f064f2e4acfe61f9e",
-    "engine": "536fb246b93ef1a84fb6c84bbef9da98363bbe87f3c1cba87d1bcb7375012531",
+    "internal": "d06b73725fe169f5f9468486ab8fbc91e43276738c7406aece82fd13ce679b23",
+    "engine": "0f9321edd4007ca0e0ed89a95e5f572c1f25934d4d54dec2fbf10261254c05da",
     "cmd": "b989ab8078f5afc4a9304755ea3714ef8458b40e1f152f4619b5dd48cece44c1",
     "go.mod": "d908734d52849379f7e5873ed0a367d6573f9328c59163eafe961dae8ece89ae",
-    "upstream/tacpendium.lock": "0ad0214b7b1664ac92bbc8d487cbaf8ec3c95b37900f161b7f37f8810349f00e",
+    "upstream/tacpendium.lock": "3b1382e8fd39ebaf208a4b8bff8f315887dffdbef4b55a4b481296b0f317bd2d",
     "scripts/wasm": "4ed68029b1a31954960d131bdeefec0543ecaabfcf87bfa6f445333f66bfbf82"
   },
   "kinds": {
     "oracle": {
-      "version": 6,
+      "version": 7,
       "chars": {}
     },
     "wasm": {
-      "version": 6,
+      "version": 7,
       "chars": {}
     }
   },
@@ -268,6 +268,30 @@
         "internal"
       ],
       "reason": "公開版 0.5.0 の探索の上限側の枝刈り(setplay.go。結果を変えない)と、本家の当てる技の種別 special_rush(判定だけ。データは未取り込み)。起き攻めの表は全キャラ KA 0〜100 で同一"
+    },
+    {
+      "at": "2026-12-19T10:20:17Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal",
+        "engine"
+      ],
+      "reason": "公開版 0.5.0 の探索の節数の上限(engineNodeCap 2,000 万。KA 100 以下では当たらない)と打ち切りの理由。起き攻めの表は全キャラ KA 0〜100 で同一"
+    },
+    {
+      "at": "2026-12-19T10:33:38Z",
+      "decision": "none",
+      "kinds": [],
+      "chars": [],
+      "changed": [
+        "upstream/tacpendium.lock"
+      ],
+      "reason": "lock を 3a4e5a6 へ。0.5.0 の本家の実装で正解(upstream_oracle.json)を作り直し、コミット済みとバイト一致(cmp EXIT=0)"
     }
   ]
 }
