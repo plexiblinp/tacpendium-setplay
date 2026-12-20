@@ -60,7 +60,7 @@ Actions の失敗通知は GitHub の Settings → Notifications → Actions で
 ### Go の修正（標準ライブラリを含む）のとき
 
 - サイトは WASM を CI で作り直すので、マージしてデプロイすれば直る。
-- **ローカル版**（`go:embed` の単一バイナリ）は作り直さないと直らない。修正がローカル版に効くとき（`net/http`・`crypto/*` など。govulncheck の到達性で判断）は、main に `v<版>` のタグ → draft の Release → 開発者が照合して公開（`docs/local.md`「配布」。S9 の v1.0.1 と同じ）。
+- **ローカル版**（`go:embed` の単一バイナリ）は作り直さないと直らない。修正がローカル版に効くとき（`net/http`・`crypto/*` など。govulncheck の到達性で判断）は、main に `v<版>` のタグ → draft の Release → 中身の照合 → `gh release edit` で公開 → `releases/latest` で確かめる（手順は `docs/local.md`「配布」）。
 
 ### 弱点を見つけた・知らされたとき
 
