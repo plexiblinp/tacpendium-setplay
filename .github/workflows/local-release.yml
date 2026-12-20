@@ -3,7 +3,7 @@
 # - smoke: ubuntu・macos・windows で実バイナリを起動し、画面・データ・WASM がヘッダ付きで配られることを確かめる
 #   (scripts/local/smoke.sh。画面の操作は CI の Web job の E2E(project local)が Linux で見る)。
 # - release: タグ v* の push で、タグが main のコミットを指すときだけ。**draft** の Release を作り、成果物と SHA256SUMS を付ける。
-#   公開(draft を外す)は開発者が GitHub の画面で行う(AGENTS §3-3。公開物は CI からだけ出す＝§8-12)。
+#   公開(draft を外す)は開発者が gh release edit で行う(手順は docs/local.md「配布」。AGENTS §3-3。公開物は CI からだけ出す＝§8-12)。
 # 起動: タグ v*・手動・main 向けの PR と main / claude/** への push(ローカル版に関わるパスが変わったときだけ)。
 #   必須 check ではないので paths フィルタを使ってよい(AGENTS §9 の注意は必須 check の話)。
 name: Local release

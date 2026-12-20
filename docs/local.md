@@ -85,8 +85,20 @@ bash scripts/local/build.sh [置き場(既定 build/local)] [GOOS/GOARCH ...]
 
 ### 配布（Releases）
 
-1. main で `v<版>` のタグを push する（開発者。例 `git tag v1.0.0 && git push origin v1.0.0`）。
+1. **タグを打つ**（開発者の手元で。Claude のセッションはタグを push できない＝作業ブランチ以外の push は 403）。
+   - `git fetch origin && git tag v<版> origin/main` → `git push origin v<版>`。
+   - push の出力に `* [new tag] v<版> -> v<版>` が出たことを確かめる。`Everything up-to-date` なら、手元にタグが無いか別のコミットを指している（2026-12-20 の v1.2.0 で、2 回これで届かなかった）。
+   - 届いたかは `git ls-remote --tags origin v<版>` で見られる（Claude が見る）。
 2. `local-release.yml` がビルド → 3 OS の起動確認 → **draft** の Release（5 種の圧縮と `SHA256SUMS`）を作る。
-3. 開発者が GitHub の画面で中身を確かめて公開する。
+   - macOS の起動確認が GitHub の混雑で `cancelled` になったら、失敗した job だけ再実行する（3 OS とも成功しないと draft ができない）。
+3. **中身を確かめる**（Claude が REST で落として見る。`gh release download` は GraphQL を使うので Claude のセッションでは失敗する）。
+   - `sha256sum -c SHA256SUMS` が 5 件とも OK。
+   - linux_amd64 の `-version` がタグの版を返す。起動して `/data/manifest.json` の `dataVersion` が `upstream/tacpendium.lock` の版と一致する。
+4. **公開する**（開発者の手元で）:
+   ```bash
+   gh release edit v<版> -R plexiblinp/tacpendium-setplay --draft=false --latest
+   ```
+   - 2026-12-20 の v1.2.0 では、GitHub の画面の Edit →「Publish release」が 2 回とも反映されず（draft のまま）、このコマンドで通った。v1.1.1・v1.1.2 も同じく公開されないまま残っていた（気づかずに v1.1.0 が最新のままだった）。
+5. **公開を確かめる**（Claude が見る）: `https://github.com/plexiblinp/tacpendium-setplay/releases/latest` が新しいタグへ転送されること（`curl -sI` の `Location`）と、REST の `releases` で `draft=false` になっていること。**ここを見るまで「公開した」と書かない**。
 
 手元で作ったバイナリは配らない（公開物は CI からだけ出す＝AGENTS §8-12）。
