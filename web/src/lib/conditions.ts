@@ -52,6 +52,16 @@ export function uiModeOf(c: Pick<Conditions, "mode" | "safeJump">): UiMode {
   return c.mode === "filler" && c.safeJump != null ? SAFE_JUMP_MODE : c.mode;
 }
 
+/** 画面のモードを計算のモードにする(安全飛びは有利調整〔filler〕で計算する)。 */
+export function engineModeOf(m: UiMode): Mode {
+  return m === SAFE_JUMP_MODE ? "filler" : m;
+}
+
+/** 繋ぎだけの計算(有利調整・安全飛び)か。当てる技を持たない。 */
+export function isFillerOnly(m: UiMode): boolean {
+  return engineModeOf(m) === "filler";
+}
+
 /**
  * 計算に渡す条件(「提案を出す」で確定したもの)。
  * nMax の 0 は「上限なし」(本家と同じ)。safeJump は安全飛びのモードで出した検索のときだけ種類が入る
