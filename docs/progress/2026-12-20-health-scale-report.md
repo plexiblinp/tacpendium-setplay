@@ -120,10 +120,19 @@ TS の上位は `conditions.ts` 117・`App.tsx` 82・`web/edge/index.ts` 68（�
 
 ## 検査
 
-報告を書いた後に `observe-scale.sh HEAD` をもう一度回し、COUNTS が上の表・系列表の列と一致することを確かめた（結果は下）。
+報告を書いて 1 度コミットした後（`95c8831`）に `observe-scale.sh HEAD` をもう一度回し、COUNTS が観測の回（`515cfdd`）と一致することを確かめた（docs だけの変更なので、commit と日付以外は同じになるはず）。
 
 ```
-$ git diff --stat 515cfdd   # 報告のコミット前（作業ツリー）
+$ OBSERVE_OUT=<scratchpad>/obs-re bash scripts/observe-scale.sh HEAD   RE_EXIT=0（commit=95c8831・dirty=0）
+$ diff <515cfdd の COUNTS> <95c8831 の COUNTS>（commit・commit_date・raw の行を除く）   DIFF_EXIT=0（差 0 行）
+$ git diff --stat 515cfdd
+ docs/audits/scale-baseline.md                   |  40 ++++----
+ docs/progress/2026-12-20-health-scale-report.md | 129 ++++++++++++++++++++++++
+ 2 files changed, 149 insertions(+), 20 deletions(-)
 ```
 
-（下の「再検査」に逐語で貼る）
+系列表の 40 行は 20 行の表に 1 列を足した分（行の置き換え）。アプリのコード・試験は変えていない。
+
+## 次回
+
+`/audit_scale 515cfdd`（2027-01 中）。候補 1・2 を直すなら `/maint health <内容>`。
