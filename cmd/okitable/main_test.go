@@ -134,6 +134,53 @@ func TestCheckTable_FindsViolations(t *testing.T) {
 	}
 }
 
+// TestSharesKey は打投の判定(同じ繋ぎが打撃と投げの両方にあるか)を見る。
+func TestSharesKey(t *testing.T) {
+	set := func(ks ...string) map[string]bool {
+		m := map[string]bool{}
+		for _, k := range ks {
+			m[k] = true
+		}
+		return m
+	}
+	cases := []struct {
+		name string
+		a, b map[string]bool
+		want bool
+	}{
+		{"共通の繋ぎがある", set("a,b", "c"), set("x", "c"), true},
+		{"共通の繋ぎが無い", set("a,b"), set("a", "b"), false},
+		{"片方が空", set(), set("a"), false},
+		{"値が false の鍵は数えない", map[string]bool{"a": true}, map[string]bool{"a": false}, false},
+	}
+	for _, c := range cases {
+		if got := sharesKey(c.a, c.b); got != c.want {
+			t.Errorf("%s: sharesKey = %v、want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// TestSafeJumpAt_WithoutQuery は、エンジンに問い合わせずに決まる安全飛びの 3 つの場合を見る
+// (値が無い → ?、KA が値と等しい → o、KA が値より小さい → x)。e が nil なので、問い合わせればパニックする。
+func TestSafeJumpAt_WithoutQuery(t *testing.T) {
+	cases := []struct {
+		name string
+		sj   *engine.SafeJump
+		ka   int
+		want byte
+	}{
+		{"値が無い", nil, 40, unknown},
+		{"KA が値と等しい", &engine.SafeJump{True: 43}, 43, yes},
+		{"KA が値より小さい", &engine.SafeJump{True: 43}, 42, no},
+	}
+	for _, c := range cases {
+		got, err := scanner{sj: c.sj}.safeJumpAt(c.ka)
+		if err != nil || got != c.want {
+			t.Errorf("%s: safeJumpAt(%d) = %c, %v、want %c", c.name, c.ka, got, err, c.want)
+		}
+	}
+}
+
 // TestScan_MatchesCommitted は CLI の計算 → 表の配線を見る: 1 キャラを低い KA だけ計算し、コミットした表の先頭と同じ。
 // 同じ入力で 2 回計算して同じバイト列になること(決定性)も見る。
 func TestScan_MatchesCommitted(t *testing.T) {

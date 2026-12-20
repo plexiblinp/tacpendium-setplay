@@ -339,102 +339,23 @@ func Scan(data []byte, maxKA int, sel TargetSelector) (CharTable, error) {
 	if err != nil {
 		return CharTable{}, err
 	}
-	ask := func(ka int, q url.Values) (*engine.Response, error) {
-		pq, err := engine.ParseQuery(q)
-		if err != nil {
-			return nil, fmt.Errorf("parse query: %w", err)
-		}
-		r, err := e.Suggest(context.Background(), code, ka, pq)
-		if err != nil {
-			return nil, fmt.Errorf("%s KA %d: %w", code, ka, err)
-		}
-		return r, nil
-	}
-	limit := strconv.Itoa(queryLimit)
-	// perTarget は当てる技ごとに問い合わせ、繋ぎの集合・行のあった技・全部を見たかを返す。
-	perTarget := func(ka int, targets []string) (map[string]bool, map[string]bool, bool, error) {
-		fillers, hit, all := map[string]bool{}, map[string]bool{}, true
-		for _, t := range targets {
-			r, err := ask(ka, url.Values{engine.QueryTargetMove: {t}, engine.QueryLimit: {limit}})
-			if err != nil {
-				return nil, nil, false, err
-			}
-			all = all && complete(r)
-			if len(r.Items) > 0 {
-				hit[t] = true
-			}
-			for _, it := range r.Items {
-				fillers[fillerKey(it.RecipeKey)] = true
-			}
-		}
-		return fillers, hit, all, nil
-	}
-	// crossCheck は自動列挙が切れていなければ、自動列挙に出る当てる技と技ごとに行のあった技が同じことを確かめる。
-	crossCheck := func(ka int, kind string, auto *engine.Response, hit map[string]bool) error {
-		if !complete(auto) {
-			return nil
-		}
-		autoHit := map[string]bool{}
-		for _, it := range auto.Items {
-			autoHit[targetKey(it.RecipeKey)] = true
-		}
-		if !sameSet(autoHit, hit) {
-			return fmt.Errorf("%s KA %d: %sの候補がエンジンの自動列挙と違う(自動 %v / 技ごと %v)", code, ka, kind, keys(autoHit), keys(hit))
-		}
-		return nil
-	}
+	s := scanner{e: e, code: code, tg: tg, sj: sj}
 
 	safe := make([]byte, maxKA+1)
 	meaty := make([]byte, maxKA+1)
 	mix := make([]byte, maxKA+1)
 	for ka := 0; ka <= maxKA; ka++ {
-		switch {
-		case sj == nil:
-			safe[ka] = unknown
-		case ka == sj.True:
-			safe[ka] = yes
-		case ka < sj.True:
-			safe[ka] = no
-		default:
-			r, err := ask(ka, url.Values{engine.QueryMode: {string(setplay.ModeFiller)}, engine.QueryRemain: {strconv.Itoa(sj.True)}, engine.QueryLimit: {"1"}})
-			if err != nil {
-				return CharTable{}, err
-			}
-			safe[ka] = verdict(r.TotalFound > 0, !r.Truncated)
+		if safe[ka], err = s.safeJumpAt(ka); err != nil {
+			return CharTable{}, err
 		}
-
-		auto, err := ask(ka, url.Values{engine.QueryLimit: {limit}})
+		auto, err := s.ask(ka, url.Values{engine.QueryLimit: {queryLimitText}})
 		if err != nil {
 			return CharTable{}, err
 		}
 		meaty[ka] = verdict(auto.TotalFound > 0, !auto.Truncated)
-
-		st, stHit, stAll, err := perTarget(ka, tg.Strikes)
-		if err != nil {
+		if mix[ka], err = s.strikeThrowAt(ka, auto); err != nil {
 			return CharTable{}, err
 		}
-		if err := crossCheck(ka, "打撃", auto, stHit); err != nil {
-			return CharTable{}, err
-		}
-		th, thHit, thAll, err := perTarget(ka, tg.Throws)
-		if err != nil {
-			return CharTable{}, err
-		}
-		autoThrow, err := ask(ka, url.Values{engine.QueryTargetTypes: {setplay.TargetTypeThrow}, engine.QueryLimit: {limit}})
-		if err != nil {
-			return CharTable{}, err
-		}
-		if err := crossCheck(ka, "投げ", autoThrow, thHit); err != nil {
-			return CharTable{}, err
-		}
-		found := false
-		for k := range th {
-			if st[k] {
-				found = true
-				break
-			}
-		}
-		mix[ka] = verdict(found, thAll && stAll)
 	}
 	return CharTable{
 		CalcFingerprint: c.CalcFingerprint,
@@ -445,6 +366,123 @@ func Scan(data []byte, maxKA int, sel TargetSelector) (CharTable, error) {
 			PurposeStrikeThrow: string(mix),
 		},
 	}, nil
+}
+
+// queryLimitText は queryLimit をクエリの値にしたもの。
+var queryLimitText = strconv.Itoa(queryLimit)
+
+// scanner は 1 キャラの表を作るあいだの状態(エンジン・キャラ・当てる技の候補・安全飛びの値)。
+// 目的ごとの読み方は Scan のコメント。
+type scanner struct {
+	e    *engine.Engine
+	code string
+	tg   Targets
+	sj   *engine.SafeJump
+}
+
+// ask はエンジンに 1 回問い合わせる。
+func (s scanner) ask(ka int, q url.Values) (*engine.Response, error) {
+	pq, err := engine.ParseQuery(q)
+	if err != nil {
+		return nil, fmt.Errorf("parse query: %w", err)
+	}
+	r, err := s.e.Suggest(context.Background(), s.code, ka, pq)
+	if err != nil {
+		return nil, fmt.Errorf("%s KA %d: %w", s.code, ka, err)
+	}
+	return r, nil
+}
+
+// safeJumpAt は oki_safe_jump の 1 文字を返す。
+func (s scanner) safeJumpAt(ka int) (byte, error) {
+	switch {
+	case s.sj == nil:
+		return unknown, nil
+	case ka == s.sj.True:
+		return yes, nil
+	case ka < s.sj.True:
+		return no, nil
+	}
+	r, err := s.ask(ka, url.Values{engine.QueryMode: {string(setplay.ModeFiller)}, engine.QueryRemain: {strconv.Itoa(s.sj.True)}, engine.QueryLimit: {"1"}})
+	if err != nil {
+		return 0, err
+	}
+	return verdict(r.TotalFound > 0, !r.Truncated), nil
+}
+
+// strikeThrowAt は oki_strike_throw の 1 文字を返す。auto は既定のクエリ(打撃の自動列挙)の結果で、打撃の候補の
+// 突き合わせに使う。投げの自動列挙はここで問い合わせる。
+func (s scanner) strikeThrowAt(ka int, auto *engine.Response) (byte, error) {
+	st, err := s.perTarget(ka, s.tg.Strikes)
+	if err != nil {
+		return 0, err
+	}
+	if err := s.crossCheck(ka, "打撃", auto, st.hit); err != nil {
+		return 0, err
+	}
+	th, err := s.perTarget(ka, s.tg.Throws)
+	if err != nil {
+		return 0, err
+	}
+	autoThrow, err := s.ask(ka, url.Values{engine.QueryTargetTypes: {setplay.TargetTypeThrow}, engine.QueryLimit: {queryLimitText}})
+	if err != nil {
+		return 0, err
+	}
+	if err := s.crossCheck(ka, "投げ", autoThrow, th.hit); err != nil {
+		return 0, err
+	}
+	return verdict(sharesKey(th.fillers, st.fillers), th.all && st.all), nil
+}
+
+// targetScan は当てる技ごとに問い合わせた結果: 繋ぎの集合・行のあった技・全部を見たか。
+type targetScan struct {
+	fillers map[string]bool
+	hit     map[string]bool
+	all     bool
+}
+
+// perTarget は当てる技ごとに問い合わせ、繋ぎの集合・行のあった技・全部を見たかを返す。
+func (s scanner) perTarget(ka int, targets []string) (targetScan, error) {
+	out := targetScan{fillers: map[string]bool{}, hit: map[string]bool{}, all: true}
+	for _, t := range targets {
+		r, err := s.ask(ka, url.Values{engine.QueryTargetMove: {t}, engine.QueryLimit: {queryLimitText}})
+		if err != nil {
+			return targetScan{}, err
+		}
+		out.all = out.all && complete(r)
+		if len(r.Items) > 0 {
+			out.hit[t] = true
+		}
+		for _, it := range r.Items {
+			out.fillers[fillerKey(it.RecipeKey)] = true
+		}
+	}
+	return out, nil
+}
+
+// crossCheck は自動列挙が切れていなければ、自動列挙に出る当てる技と技ごとに行のあった技が同じことを確かめる。
+func (s scanner) crossCheck(ka int, kind string, auto *engine.Response, hit map[string]bool) error {
+	if !complete(auto) {
+		return nil
+	}
+	autoHit := map[string]bool{}
+	for _, it := range auto.Items {
+		autoHit[targetKey(it.RecipeKey)] = true
+	}
+	if !sameSet(autoHit, hit) {
+		return fmt.Errorf("%s KA %d: %sの候補がエンジンの自動列挙と違う(自動 %v / 技ごと %v)", s.code, ka, kind, keys(autoHit), keys(hit))
+	}
+	return nil
+}
+
+// sharesKey は a と b に共通の鍵があるか。
+func sharesKey(a, b map[string]bool) bool {
+	for k := range a {
+		if b[k] {
+			return true
+		}
+	}
+	return false
 }
 
 // complete は返った行で全部か(件数の上限・エンジンの安全上限で切れていないか)。
