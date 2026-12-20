@@ -34,7 +34,8 @@
     "rulesTitle": "Recipe rules",
     "ruleFastest": "Every input is assumed to be as fast as possible.",
     "ruleChain": "Light attacks that can chain-cancel are listed assuming you chain them. For example, only Luke's crouching LP and crouching LK chain, so \"crouching LP > crouching LP\" means two chained jabs, while \"crouching LP > standing LK\" is a normal whiff.",
-    "ruleExcluded": "Specials out of Drive Rush, and Drive Rush out of a whiffed light attack, never appear in recipes.",
+    "ruleExcluded": "Specials out of Drive Rush are used as fillers. They become the move to land only when the \"Special (rush)\" type is ON (OFF by default). Drive Rush out of a whiffed light attack never appears in recipes.",
+    "ruleJumpAttack": "Jump attacks are suggested only in Meaty, timed to hit on the last frame before landing from a forward jump (never in Deliberate gap; neutral-jump attacks are not suggested). Their meaty advantage is shown as \"Advantage (jump attack)\" instead of numbers.",
     "ruleStance": "Characters with special branches, such as Chun-Li's stance, Elena's spin or Alex's stance, are not supported or only partly supported.",
     "ruleNewCharacters": "New characters are added 2 weeks after their in-game release, to leave players the fun of discovering setplays on their own."
   },
@@ -54,7 +55,7 @@
   "announcement": {
     "label": "Announcement",
     "items": {
-      "update20261217": "The December 17 game update will be reflected by December 20. We will post again when it is done. We also plan to slightly expand what the suggestions can cover."
+      "update20261217Done": "The December 17 update is now reflected. Special-move rush variants and jump attacks can now appear in suggestions too."
     }
   },
   "changelog": {
@@ -66,7 +67,7 @@
       "arjun": "Added Arjun. Target combo (5MP~5HP(TC)) and airborne move (j.) notation now matches Tacpendium",
       "meatyAdvantage": "Meaty suggestions now show frame advantage on block/hit. Click the site name to reset the conditions",
       "kaGuide": "Added \"What is this?\" to the knockdown advantage field, with a diagram of how to measure it and a button to try an example",
-      "safeJumpMode": "Safe jump is now its own (fourth) mode: pick a kind, then press \"Generate suggestions\" (older shared URLs still open). Errors in the conditions now link to their fields"
+      "update20261217": "Reflected the December 17 update. Jump attacks are suggested in Meaty, and special-move rush variants were added as a type (OFF by default). Safe jump is now the fourth mode"
     }
   },
   "settings": {
@@ -123,6 +124,7 @@
     "sortByTarget": "By meaty move",
     "hitOnActive": "Hits on active frame {{n}}",
     "meatyAdvantage": "On block {{block}} / On hit {{hit}}",
+    "meatyAdvantageJumpAttack": "Advantage (jump attack)",
     "truncated": "Too many candidates; only a subset was computed. Please narrow the conditions",
     "truncatedSearchLimit": "The search reached its computation limit, so only part of the results is shown. Please narrow the conditions",
     "notSearched": "Set conditions and press \"Generate suggestions\"",
@@ -159,7 +161,8 @@
       "special": "Special",
       "throw": "Throw",
       "normal_rush": "Normal (rush)",
-      "unique_rush": "Unique (rush)"
+      "unique_rush": "Unique (rush)",
+      "special_rush": "Special (rush)"
     },
     "picker": {
       "category": "Category",

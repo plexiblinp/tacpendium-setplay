@@ -47,7 +47,7 @@ func readM2002Rows(t *testing.T) map[string][]MoveRow {
 	rowsByChar := make(map[string][]MoveRow, len(m2002CharOrder))
 	next := 0
 	for _, code := range m2002CharOrder {
-		rows, err := ReadFile(filepath.Join(root, "character_data", code+".csv"), next)
+		rows, err := readCSVBeforeM5404(filepath.Join(root, "character_data", code+".csv"), next)
 		if err != nil {
 			t.Fatalf("ReadFile %s: %v", code, err)
 		}

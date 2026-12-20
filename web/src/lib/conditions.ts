@@ -25,6 +25,10 @@ export const TARGET_TYPE_ORDER = [
   "throw",
   "normal_rush",
   "unique_rush",
+  // M54-04: 必殺技のラッシュ版(元技が special。弾・非弾を分けない)。既定 OFF。
+  // ★engine の種別キー(internal/service/setplay の TargetType*)と同じ集合であることを Go の
+  // target_type_sync_test.go が見る。
+  "special_rush",
 ] as const;
 export type TargetType = (typeof TARGET_TYPE_ORDER)[number];
 

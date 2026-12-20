@@ -1,16 +1,14 @@
 package setplay
 
 import (
+	"sort"
 	"strings"
 
 	"github.com/plexiblinp/tacpendium-setplay/internal/model"
 	setplayrepo "github.com/plexiblinp/tacpendium-setplay/internal/repository/setplay"
 )
 
-// ジャンプ攻撃を重ねる技にするときの計算(本家 M69-02・2026-12-19)。
-//
-// ★単体版: 本家の計算を先に移した。jumpAttackTargetsEnabled が false の間は、ジャンプ攻撃を今までどおり扱う
-// (isJumpAttack が常に false)。公開版 tacpendium がこの計算を出したら true にし、適合性の正解を作り直す。
+// ジャンプ攻撃を重ねる技にするときの計算(M69-02・開発者の決定 D-1437 と Plan の回答・2026-12-19)。
 //
 // # 当たる瞬間(重ねるモード)
 //
@@ -39,12 +37,7 @@ import (
 //     当てる技の後の行動は数えないため、本計算には入れない(有利を数字にするときに効く)。
 //
 // ★前ジャンプの全体は定数にしない(データから読む。M43-17 で変わりうる)。踏み切りはデータに列が無いため、
-// 実測の値をここに置く。
-
-// jumpAttackTargetsEnabled はジャンプ攻撃を当てる技にする規則(本家 M54-04 ・M69-02)を有効にするかである。
-// false の間は isJumpAttack が常に false を返し、提案は取り込み前と同じになる(公開版 tacpendium の適合性の正解と一致)。
-// テストは true に切り替えて本家の挙動を確かめる。
-var jumpAttackTargetsEnabled = false
+// 実測の値をここに置く(データへ移すかは設計卓へ申し送り＝設計伝達レポート)。
 
 // jumpAttackHitBeforeLanding は d(当たるフレームが前ジャンプの全体の何 F 前か)。
 // 実測で 0(前ジャンプの最後のフレームで当たる＝最も深い)。
@@ -66,7 +59,7 @@ const jumpLandingRecovery = 3
 // highJumpCode は C・ヴァイパーのハイジャンプ(特殊技)。ハイジャンプ攻撃(high_jumping_*)の元の動きである
 // (派生の登録 move_derivations は無いため code で引く)。
 //
-// ハイジャンプの実測(本家の開発者・2026-12-19):
+// ハイジャンプの実測(開発者・2026-12-19・M69-02 レビュー 高-1 の取り込み):
 //   - ハイジャンプは前方 ・垂直とも全体 49(後方は無い)。攻撃を出しても出さなくても 49 ＝ 着地硬直 3 を含む。
 //     ⇒ 空中は 49 − 3 ＝ 46。ハイジャンプ弱P を深く当てると「発生まで 45 ／ 持続 1(当たる)／ 硬直 3」＝ 46F 目で当たる。
 //     ⇒ J ＝ high_jump.total − jumpLandingRecovery。
@@ -78,7 +71,7 @@ const highJumpCode = "high_jump"
 const highJumpTakeoff = 7
 
 // neutralJumpAttackMarker は垂直ジャンプからしか出ないジャンプ攻撃の code が含む語である
-// (neutral_jumping_* ・high_jumping_neutral_*)。前ジャンプからは出せないため重ねる技にしない。
+// (neutral_jumping_* ・high_jumping_neutral_*)。前ジャンプからは出せないため重ねる技にしない(Plan の回答)。
 const neutralJumpAttackMarker = "neutral_"
 
 // jumpTakeoffFor はキャラの踏み切りの F 数を返す。
@@ -138,4 +131,20 @@ func jumpAttackTarget(tc setplayrepo.MoveCandidate, js jumpSources) (Target, *se
 		return Target{}, nil, false
 	}
 	return Target{Name: tc.Code, Startup: hit, Active: 1}, src, true
+}
+
+// HighJumpCode は highJumpCode を返す(検査用。M69-02 レビュー 低-4)。ハイジャンプが C・ヴァイパーの seed に
+// 在ることを実 DB で確かめる(code を書き間違えると、ハイジャンプ攻撃は黙って候補から消える)。
+func HighJumpCode() string { return highJumpCode }
+
+// JumpTakeoffCharacters は踏み切りが既定と違うキャラの code を昇順で返す(検査用。M69-02 レビュー 低-4)。
+// キャラの code が seed に在ることを実 DB で確かめるテスト(internal/infra/migration の
+// TestCanary_JumpTakeoffCharactersExistInSeed)が使う。code を書き間違えると黙って既定の 4 に落ちるため。
+func JumpTakeoffCharacters() []string {
+	out := make([]string, 0, len(jumpTakeoffByCharacter))
+	for ch := range jumpTakeoffByCharacter {
+		out = append(out, ch)
+	}
+	sort.Strings(out)
+	return out
 }

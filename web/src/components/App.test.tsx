@@ -21,16 +21,17 @@ const MANIFEST = {
     { code: "ken", name: { ja: "ケン", en: "Ken" }, dataVersion: "x", calcFingerprint: "f", safeJump: null, moves: "moves/ken.1.json" },
   ],
 };
-const mv = (code: string, nameJa: string, srk: string, category = "normal", onHit: number | null = 4, onBlock: number | null = -1) => ({
+const mv = (code: string, nameJa: string, srk: string, category = "normal", onHit: number | null = 4, onBlock: number | null = -1, isAerial = false) => ({
   code,
   category,
   damage: 300,
   onHit,
   onBlock,
+  isAerial,
   notation: { nameJa, nameEn: `${code} en`, srk, numeric: `${srk}#` },
 });
 const MOVES = {
-  ryu: { character: { code: "ryu", name: MANIFEST.characters[0]!.name }, moves: [mv("lp", "弱P", "cr.LP"), mv("hado", "波動拳", "236P", "special"), mv("dash", "前ステップ", "66", "system")] },
+  ryu: { character: { code: "ryu", name: MANIFEST.characters[0]!.name }, moves: [mv("lp", "弱P", "cr.LP"), mv("hado", "波動拳", "236P", "special"), mv("dash", "前ステップ", "66", "system"), mv("jhk", "ジャンプ強K", "j.HK", "normal", null, null, true), mv("jump_forward", "前ジャンプ", "9", "system")] },
   ken: { character: { code: "ken", name: MANIFEST.characters[1]!.name }, moves: [mv("lk", "弱K", "cr.LK")] },
 };
 
@@ -187,6 +188,26 @@ describe("App", () => {
     const adv = await screen.findAllByTestId("advantage");
     expect(adv[0]).toHaveTextContent("ガード -1 / ヒット +4");
     expect(adv[1]).toHaveTextContent("ガード ±0 / ヒット +5");
+  });
+
+  it("当てる技がジャンプ攻撃の行は、数字でなく「有利（ジャンプ攻撃）」と出す(M54-04)", async () => {
+    const user = userEvent.setup();
+    const { engine } = renderApp();
+    await search(user);
+    const jump = {
+      ...RESULT.items[0]!,
+      steps: [
+        { code: "lp", role: "filler" as const, counted: true },
+        { code: "jump_forward", role: "parent" as const, counted: false },
+        { code: "jhk", role: "target" as const, counted: true },
+      ],
+      targetActive: 1,
+      recipeKey: "lp|jump_forward|jhk",
+    };
+    await engine.finish({ kind: "result", result: { ...RESULT, items: [jump, RESULT.items[0]!], totalFound: 2 }, timings: { boot: 0, load: 0, compute: 1, wasmMemoryBytes: 0 }, wallMs: 12 });
+    const adv = await screen.findAllByTestId("advantage");
+    expect(adv[0]).toHaveTextContent("有利（ジャンプ攻撃）");
+    expect(adv[1]).toHaveTextContent("ガード -1 / ヒット +4");
   });
 
   it("コピーは選択中の表記のレシピとフレームの説明を書く", async () => {

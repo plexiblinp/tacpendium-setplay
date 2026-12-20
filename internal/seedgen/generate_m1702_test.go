@@ -106,7 +106,7 @@ func readM1702Rows(t *testing.T) map[string][]MoveRow {
 	rowsByChar := map[string][]MoveRow{}
 	next := 0
 	for _, code := range m1702CharOrder {
-		rows, err := ReadFile(filepath.Join(root, "character_data", code+".csv"), next)
+		rows, err := readCSVBeforeM5404(filepath.Join(root, "character_data", code+".csv"), next)
 		if err != nil {
 			t.Fatalf("ReadFile %s: %v", code, err)
 		}

@@ -9,7 +9,7 @@ export interface Announcement {
   until: string;
 }
 
-export const ANNOUNCEMENTS: readonly Announcement[] = [{ key: "update20261217", until: "2026-12-21" }];
+export const ANNOUNCEMENTS: readonly Announcement[] = [{ key: "update20261217Done", until: "2026-12-27" }];
 
 /** 日本時間(UTC+9)の今日(YYYY-MM-DD)。 */
 export const JST_OFFSET_MS = 9 * 60 * 60 * 1000;

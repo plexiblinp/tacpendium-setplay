@@ -115,7 +115,10 @@ export function Results({ run, onCancel, movesByCode, notation, myVotes, onVote,
   // 重ねたときの有利(重ねる提案の打撃・飛び道具だけ。lib/advantage.ts)。
   const advantageLabel = (it: Item): string | null => {
     const adv = meatyAdvantage(it, movesByCode);
-    return adv == null ? null : t("setplay.meatyAdvantage", { block: formatAdvantage(adv.block), hit: formatAdvantage(adv.hit) });
+    if (adv == null) return null;
+    // M54-04: ジャンプ攻撃は数字でなく「有利（ジャンプ攻撃）」(値は空のまま)。
+    if (adv.jumpAttack) return t("setplay.meatyAdvantageJumpAttack");
+    return t("setplay.meatyAdvantage", { block: formatAdvantage(adv.block), hit: formatAdvantage(adv.hit) });
   };
 
   return (

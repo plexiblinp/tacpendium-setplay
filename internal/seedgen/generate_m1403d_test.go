@@ -24,7 +24,7 @@ const (
 // readManonRows は manon.csv を生成時と同一条件(単独キャラ・RowIndex 0 起点)で読む。
 func readManonRows(t *testing.T) map[string][]MoveRow {
 	t.Helper()
-	rows, err := ReadFile(filepath.Join(repoRoot(t), "character_data", "manon.csv"), 0)
+	rows, err := readCSVBeforeM5404(filepath.Join(repoRoot(t), "character_data", "manon.csv"), 0)
 	if err != nil {
 		t.Fatalf("ReadFile manon: %v", err)
 	}

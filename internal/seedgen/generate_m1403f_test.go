@@ -52,7 +52,7 @@ func readFourthWaveRows(t *testing.T) map[string][]MoveRow {
 	rowsByChar := make(map[string][]MoveRow, len(fourthWaveOrder))
 	next := 0
 	for _, code := range fourthWaveOrder {
-		rows, err := ReadFile(filepath.Join(repoRoot(t), "character_data", code+".csv"), next)
+		rows, err := readCSVBeforeM5404(filepath.Join(repoRoot(t), "character_data", code+".csv"), next)
 		if err != nil {
 			t.Fatalf("ReadFile %s: %v", code, err)
 		}

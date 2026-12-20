@@ -46,6 +46,10 @@ describe("toEngineQuery(本家の画面と同じ組み方)", () => {
     expect(sj.approach_only).toBeUndefined();
     expect(sj.chain_cancel_only).toBe("true");
   });
+  it("必殺技のラッシュ版(special_rush)は既定 OFF。選べば target_types に乗る(M54-04)", () => {
+    expect(defaultConditions("ryu", 40).targetTypes).not.toContain("special_rush");
+    expect(q({ ...defaultConditions("ryu", 40), targetTypes: ["normal", "special_rush"] }).target_types).toBe("normal,special_rush");
+  });
   it("特定の技は target_move(code)", () => {
     expect(q({ ...defaultConditions("ryu", 40), targetMove: "hadoken_light" }).target_move).toBe("hadoken_light");
   });
@@ -74,6 +78,10 @@ describe("URL(共有)", () => {
       nMax: 9,
       remain: 10,
     };
+    expect(parseSearch(conditionsToSearch(c), KNOWN)).toEqual({ conditions: c, rejected: [] });
+  });
+  it("必殺技のラッシュ版(special_rush)を含む共有 URL を読める(M54-04)", () => {
+    const c = { ...defaultConditions("ryu", 40), targetTypes: ["normal" as const, "special_rush" as const] };
     expect(parseSearch(conditionsToSearch(c), KNOWN)).toEqual({ conditions: c, rejected: [] });
   });
   it("既定値は書かない", () => {

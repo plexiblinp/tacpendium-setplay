@@ -7,11 +7,10 @@ import (
 	setplayrepo "github.com/plexiblinp/tacpendium-setplay/internal/repository/setplay"
 )
 
-// 当てる技の種別「必殺技のラッシュ」(special_rush。本家 M54-04)を固定する。本家の試験のうち、special_rush の分だけを移した。
+// M54-04: 当てる技の種別「必殺技のラッシュ」(special_rush)と、ジャンプ攻撃を当てる技の対象にする規則を固定する。
 //
-// ★ジャンプ攻撃を当てる技にする規則(本家 M54-04 の後半)は、本家で計算を直している途中のため、まだ移していない
-// (直しの後にまとめて取り込む)。必殺技のラッシュ版の行も、公開版 tacpendium のデータに入るまで単体版には無い
-// (HANDOVER D2)。そのため、ここは合成の技で判定だけを確かめる。
+// ★どのテストも「在る条件」と「無い条件」の両方を置く(playbook §4.75)。
+// ★破壊確認(指示書 §4.4 (2) ・(3))はここのテストを赤にする。
 
 // targetCodeOf は提案の当てる技の code である(最後のステップ)。
 func targetCodeOf(p Proposal) string { return p.Steps[len(p.Steps)-1].Code }
@@ -110,5 +109,84 @@ func TestService_SpecialRushIsFiller(t *testing.T) {
 	}
 	if !sawFiller {
 		t.Errorf("必殺技のラッシュ版が繋ぎに入らない: %d 行", len(res.Proposals))
+	}
+}
+
+// jumpFixture: ジャンプ攻撃(normal ・is_aerial ・fastest_unreachable ・on_block NULL)、特殊技の high_jumping_*、
+// fastest_unreachable だがジャンプ攻撃でない地上の技(対照)、on_block を持つ地上の技(対照)。
+// KA=5 ・startup 5 → 予算 1 → N=2。total 30 は予算を超えるため繋ぎにならない。
+//
+// ★M69-02: ジャンプ攻撃の当たる瞬間は前ジャンプの全体から数える(jump_attack.go)。
+// ⇒ 前ジャンプを全体 6 で置く(KA=5 なら T=6 ・Σ繋ぎ=0)。high_jumping_* はハイジャンプの踏み切り 7 が
+// この小さな KA に収まらないため提案には出ない ⇒ 自動列挙に入ることは collectTargets で直接確かめる。ジャンプ攻撃の発生は 2(踏み切り 4 ＋ 2 ≤ 6)。
+// 全体 6 は地上の技の予算 1 を超えるため繋ぎにならない(地上の技の行は M54-04 の時と同じ)。
+func jumpFixture() []setplayrepo.MoveCandidate {
+	return []setplayrepo.MoveCandidate{
+		{ID: 1, Code: "jumping_heavy_kick", Category: model.MoveCategoryNormal, IsAerial: true, FastestUnreachable: true,
+			Startup: ptr(2), Active: ptr(5), Total: ptr(30), Damage: ptr(800)},
+		{ID: 2, Code: "high_jumping_heavy_kick", Category: model.MoveCategoryUnique, FastestUnreachable: true,
+			Startup: ptr(2), Active: ptr(5), Total: ptr(30), Damage: ptr(800)},
+		{ID: 5, Code: model.MoveCodeJumpForward, Category: model.MoveCategorySystem, Total: ptr(6)},
+		{ID: 6, Code: "high_jump", Category: model.MoveCategoryUnique, Total: ptr(6)},
+		{ID: 3, Code: "anti_air_only", Category: model.MoveCategoryUnique, FastestUnreachable: true,
+			Startup: ptr(5), Active: ptr(5), Total: ptr(30), Damage: ptr(800), OnBlock: ptr(5)},
+		{ID: 4, Code: "ground_minus2", Category: model.MoveCategoryUnique,
+			Startup: ptr(5), Active: ptr(5), Total: ptr(30), Damage: ptr(800), OnBlock: ptr(-2)},
+	}
+}
+
+func TestService_JumpAttackIsAutoTarget(t *testing.T) {
+	svc := newService(newCombo(ptr(5)), jumpFixture(), nil)
+	got := targetsOf(suggestAll(t, svc, SuggestParams{NMin: 1, TargetTypes: []string{TargetTypeNormal, TargetTypeUnique}}))
+	// 在る条件: ジャンプ攻撃(通常技の空中の技)は fastest_unreachable でも自動列挙に入る。
+	if !got["jumping_heavy_kick"] {
+		t.Errorf("ジャンプ攻撃が自動の当てる技に出ない: %v", got)
+	}
+	// 在る条件: high_jumping_* も fastest_unreachable でも自動列挙に入る(提案の行はハイジャンプの踏み切り 7 が
+	// KA=5 に収まらず出ないため、列挙を直接見る。ハイジャンプ攻撃の行は service_m6902_test.go)。
+	listed := map[string]bool{}
+	for _, m := range collectTargets(jumpFixture(), nil, SuggestParams{NMin: 1, TargetTypes: []string{TargetTypeNormal, TargetTypeUnique}}) {
+		listed[m.Code] = true
+	}
+	if !listed["high_jumping_heavy_kick"] {
+		t.Errorf("ハイジャンプ攻撃が自動列挙に入らない: %v", listed)
+	}
+	// 無い条件: ジャンプ攻撃でない fastest_unreachable の技は今までどおり外れる。
+	if got["anti_air_only"] {
+		t.Errorf("ジャンプ攻撃でない fastest_unreachable の技が出た: %v", got)
+	}
+	if !got["ground_minus2"] {
+		t.Errorf("前提: 地上の技は出る: %v", got)
+	}
+}
+
+func TestRefine_BlockSafeOnly_PassesJumpAttack(t *testing.T) {
+	svc := newService(newCombo(ptr(5)), jumpFixture(), nil)
+	on := targetsOf(suggestAll(t, svc, SuggestParams{NMin: 1, TargetTypes: []string{TargetTypeNormal, TargetTypeUnique}, BlockSafeOnly: true}))
+	// 在る条件: ジャンプ攻撃は on_block が NULL でも「ガード時 0F 以上だけ」を通る。
+	if !on["jumping_heavy_kick"] {
+		t.Errorf("ガード時 0F 以上だけでジャンプ攻撃が残らない: %v", on)
+	}
+	// 無い条件: 地上の −2(−2 + 2 − 1 = −1)は今までどおり消える。
+	if on["ground_minus2"] {
+		t.Errorf("ガード時 0F 以上だけで −1F の行が残った: %v", on)
+	}
+}
+
+func TestIsJumpAttack(t *testing.T) {
+	for _, tc := range []struct {
+		m    setplayrepo.MoveCandidate
+		want bool
+	}{
+		{setplayrepo.MoveCandidate{Code: "jumping_light_punch", Category: model.MoveCategoryNormal, IsAerial: true}, true},
+		{setplayrepo.MoveCandidate{Code: "standing_light_punch", Category: model.MoveCategoryNormal}, false},
+		{setplayrepo.MoveCandidate{Code: "high_jumping_light_punch", Category: model.MoveCategoryUnique}, true},
+		// unique の is_aerial(ラッシュ版を作らない印)だけではジャンプ攻撃にしない。
+		{setplayrepo.MoveCandidate{Code: "air_dive", Category: model.MoveCategoryUnique, IsAerial: true}, false},
+		{setplayrepo.MoveCandidate{Code: "jumping_heavy_punch_tc", Category: model.MoveCategoryTargetCombo, IsAerial: true}, false},
+	} {
+		if got := isJumpAttack(tc.m); got != tc.want {
+			t.Errorf("isJumpAttack(%s/%s) = %v, want %v", tc.m.Category, tc.m.Code, got, tc.want)
+		}
 	}
 }

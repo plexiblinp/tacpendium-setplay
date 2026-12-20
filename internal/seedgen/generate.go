@@ -105,6 +105,21 @@ func GenerateWithHeader(charOrder []string, rowsByChar map[string][]MoveRow, hea
 	return res, nil
 }
 
+// totalFormulaExceptions は total 検算(startup+active-1+recovery=total)を外す行(キャラ/move_code → 理由)。
+//
+// ★本一覧に無い行の検算は今のまま(1 件でも合わなければ全体を fail)。足すのは開発者の決定があるときだけ。
+// ★M43-17(D-1438 #3): アルジュンの息吹の円筒(通常 ・OD とそれぞれのラッシュ版)は、持続(active)に
+//
+//	「画面に残るフレーム」を入れ、全体(total)は本体(アルジュン)が動けるまでのまま(48 ／ ラッシュ版 59)にする。
+//	実質は重ね専用の技で、繋ぎとしてフレームを消費することは少ないため(開発者)。専用の列は作らない。
+//	⇒ セットプレイの重ねる技は持続を窓に使い(残るフレームまで当たる)、空振りの消費は全体を使う。
+var totalFormulaExceptions = map[string]string{
+	"arjun/breathing_ring":         "持続に画面に残るフレーム(42)を入れる。全体は本体が動けるまで(48)。D-1438 #3",
+	"arjun/breathing_ring_od":      "持続に画面に残るフレーム(79)を入れる。全体は本体が動けるまで(48)。D-1438 #3",
+	"arjun/rush_breathing_ring":    "持続に画面に残るフレーム(42)を入れる。全体は本体が動けるまで(59)。D-1438 #3",
+	"arjun/rush_breathing_ring_od": "持続に画面に残るフレーム(79)を入れる。全体は本体が動けるまで(59)。D-1438 #3",
+}
+
 // validate は投入前検証を行う(dup・total 検算・category enum)。1 件でも問題があれば全体を fail。
 func validate(charOrder []string, rowsByChar map[string][]MoveRow) error {
 	var problems []string
@@ -157,8 +172,10 @@ func validate(charOrder []string, rowsByChar map[string][]MoveRow) error {
 			} else {
 				seenAlias[r.NameJA] = r.MoveCode
 			}
-			// total 検算(startup/active/recovery が揃う行のみ)。
-			if r.Startup != nil && r.Active != nil && r.Recovery != nil {
+			// total 検算(startup/active/recovery が揃う行のみ)。★例外は totalFormulaExceptions の行だけ。
+			if _, exempt := totalFormulaExceptions[code+"/"+r.MoveCode]; exempt {
+				// 検算しない(理由は一覧の値)。
+			} else if r.Startup != nil && r.Active != nil && r.Recovery != nil {
 				want := *r.Startup + *r.Active - 1 + *r.Recovery
 				if r.Total == nil || *r.Total != want {
 					problems = append(problems, fmt.Sprintf("%s/%s: total mismatch (startup+active-1+recovery=%d, csv total=%s)", code, r.MoveCode, want, intStr(r.Total)))

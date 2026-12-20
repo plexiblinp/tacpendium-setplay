@@ -9,20 +9,20 @@
     "scripts/wasm"
   ],
   "trees": {
-    "internal": "4de3e825756042b54731b5daeac9bff77534adec1945ca94f4ca866bee991e7c",
-    "engine": "0f9321edd4007ca0e0ed89a95e5f572c1f25934d4d54dec2fbf10261254c05da",
-    "cmd": "b989ab8078f5afc4a9304755ea3714ef8458b40e1f152f4619b5dd48cece44c1",
+    "internal": "66c95fe9ddbb677f2148116654a1629a4291ba5c0d1a665b0c46dec42d62b62e",
+    "engine": "8272493375e077aba841a399ea29df6f5aa5fefc90e0b3e00b299217712e1ccc",
+    "cmd": "1f718ddeca9d43d1d0b080eddfe8fcafe91901d8b655b5b68e4065e66e1b7141",
     "go.mod": "d908734d52849379f7e5873ed0a367d6573f9328c59163eafe961dae8ece89ae",
-    "upstream/tacpendium.lock": "3b1382e8fd39ebaf208a4b8bff8f315887dffdbef4b55a4b481296b0f317bd2d",
+    "upstream/tacpendium.lock": "56d1ad0175623b25f6c4eeca8cbb5dc7149b083f654e7643c101267cb077e0b8",
     "scripts/wasm": "4ed68029b1a31954960d131bdeefec0543ecaabfcf87bfa6f445333f66bfbf82"
   },
   "kinds": {
     "oracle": {
-      "version": 8,
+      "version": 11,
       "chars": {}
     },
     "wasm": {
-      "version": 8,
+      "version": 11,
       "chars": {}
     }
   },
@@ -305,6 +305,47 @@
         "internal"
       ],
       "reason": "本家 M54-04 後半・M69-02 のジャンプ攻撃の規則を、公開版が出すまで無効のスイッチ付きで取り込み(無効の間は出力不変。適合性・表で確認)"
+    },
+    {
+      "at": "2026-12-20T10:42:05Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "internal",
+        "engine",
+        "upstream/tacpendium.lock"
+      ],
+      "reason": "公開版 fa1b1d8(0.6.0)の取り込み: ジャンプ攻撃の規則を有効化・必殺技のラッシュ版と 12/17 の調整のデータ・正解を作り直し"
+    },
+    {
+      "at": "2026-12-20T11:05:34Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "engine"
+      ],
+      "reason": "公開版 fa1b1d8(0.6.0)の取り込み: ジャンプ攻撃の規則を有効化・必殺技のラッシュ版と 12/17 の調整のデータ・正解と条件の作り直し(special_rush を全種別の条件へ)"
+    },
+    {
+      "at": "2026-12-20T11:21:07Z",
+      "decision": "all",
+      "kinds": [
+        "oracle",
+        "wasm"
+      ],
+      "chars": [],
+      "changed": [
+        "cmd"
+      ],
+      "reason": "公開版 fa1b1d8(0.6.0)の取り込み: ジャンプ攻撃の規則を有効化・必殺技のラッシュ版と 12/17 の調整のデータ・正解と条件の作り直し(special_rush を全種別の条件へ)・okitable の守りの試験の壊し方を is_derived に替えた"
     }
   ]
 }

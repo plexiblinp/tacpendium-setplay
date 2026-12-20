@@ -8,9 +8,9 @@ import (
 	setplayrepo "github.com/plexiblinp/tacpendium-setplay/internal/repository/setplay"
 )
 
-// SuggestForKnockdown は次の順で提案を作る。前提を確かめる(早期に 0 件や誤りで返す)→
-// 候補 ・派生を読んで材料を作る → 当てる技ごとにエンジンを回して行を作る →
-// 仕上げ(隣り合い ・重複 ・絞り込み)→ 並べ替え → 票 → 総数を数える → 件数で切る → 返す。
+// SuggestForCombo は次の順で提案を作る。コンボを読む → 前提を確かめる(早期に 0 件や誤りで返す)→
+// 候補 ・派生 ・キャラの code を読んで材料を作る → 当てる技ごとにエンジンを回して行を作る →
+// 仕上げ(隣り合い ・重複 ・絞り込み)→ 並べ替え → 総数を数える → 件数で切る → 返す分だけ採用済みの印を立てる。
 // 繋ぎだけモードは材料を作った後で別の経路(suggestFillerOnly)へ分かれる。
 //
 // 単体版: 本家の SuggestForCombo(comboID)に当たる。コンボを読まず、キャラの code と KA を入力で受ける
@@ -89,7 +89,7 @@ type suggestMaterial struct {
 	fillers        []Move                // エンジンへ渡す繋ぎ(単位ごとに 1 つ)
 	unitByName     map[string]fillerUnit // 繋ぎの名前 → 単位(行へ展開するときに引く)
 	unitsTruncated bool                  // 繋ぎの単位の構築で上限に達した
-	jumps          jumpSources           // ジャンプ攻撃の当たる瞬間を数える元の動きと踏み切り(本家 M69-02)
+	jumps          jumpSources           // ジャンプ攻撃の当たる瞬間を数える元の動きと踏み切り(M69-02)
 }
 
 // loadSuggestMaterial はキャラの候補 ・派生を読み、提案の材料を作る。
@@ -179,7 +179,7 @@ func suggestTargets(ctx context.Context, ka, landing int, mode string, params Su
 		target := Target{Name: tc.Code, Startup: *tc.Startup, Active: *tc.Active}
 		var launch *setplayrepo.MoveCandidate
 		if isJumpAttack(tc) {
-			// 本家 M69-02: ジャンプ攻撃は前ジャンプの全体から当たる瞬間を数える(jump_attack.go)。
+			// M69-02: ジャンプ攻撃は前ジャンプの全体から当たる瞬間を数える(jump_attack.go)。
 			// 汚連携のモードでは collectTargets が既に外している。
 			var ok bool
 			target, launch, ok = jumpAttackTarget(tc, mat.jumps)

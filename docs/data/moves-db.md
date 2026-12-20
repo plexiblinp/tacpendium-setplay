@@ -52,7 +52,7 @@ go test -count=1 ./...                     # 検査・再生成一致（公開�
 | `startup` `active` `recovery` `total` | 同名 | `startup` の起点は `startupBasis` で決まる（通し値か単発値か） |
 | `onHit` `onBlock` `damage` | `on_hit` `on_block` `damage` | `onBlock` は持続 1F 目を当てたときの値 |
 | `isDerived` | `is_derived` | **派生技の印ではない**。「入力単独では技を解決できない（コマンド索引から外す）」印。非派生でも true がある |
-| `isAerial` | `is_aerial` | **空中技の印ではない**。「ラッシュ版の自動生成から外す」印 |
+| `isAerial` | `is_aerial` | 「ラッシュ版の自動生成から外す」印で、**空中技の印ではない**。ただし通常技（`category=normal`）では空中の技と一致するので、ジャンプ攻撃の判定（エンジンの `isJumpAttack`・画面の `isJumpAttackMove`）に使う（M54-04）。特殊技の `isAerial` はジャンプ攻撃の判定に使わない |
 | `isProjectile` | `is_projectile` | 飛び道具 |
 | `setupOnly` | `setup_only` | 本家でも意味が照会中（ドメイン知識集成 §7-3）。値はそのまま運ぶ |
 | `startupBasis` | `startup_basis` | standalone / through / unknown |
