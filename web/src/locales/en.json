@@ -34,7 +34,8 @@
     "rulesTitle": "Recipe rules",
     "ruleFastest": "Every input is assumed to be as fast as possible.",
     "ruleChain": "Light attacks that can chain-cancel are listed assuming you chain them. For example, only Luke's crouching LP and crouching LK chain, so \"crouching LP > crouching LP\" means two chained jabs, while \"crouching LP > standing LK\" is a normal whiff.",
-    "ruleExcluded": "Specials out of Drive Rush, and Drive Rush out of a whiffed light attack, never appear in recipes.",
+    "ruleExcluded": "Specials out of Drive Rush are used as fillers. They become the move to land only when the \"Special (rush)\" type is ON (OFF by default). Drive Rush out of a whiffed light attack never appears in recipes.",
+    "ruleJumpAttack": "Jump attacks are suggested only in Meaty, timed to hit on the last frame before landing from a forward jump (never in Deliberate gap; neutral-jump attacks are not suggested). Their meaty advantage is shown as \"Advantage (jump attack)\" instead of numbers.",
     "ruleStance": "Characters with special branches, such as Chun-Li's stance, Elena's spin or Alex's stance, are not supported or only partly supported.",
     "ruleNewCharacters": "New characters are added 2 weeks after their in-game release, to leave players the fun of discovering setplays on their own."
   },
@@ -54,7 +55,7 @@
   "announcement": {
     "label": "Announcement",
     "items": {
-      "update20261217": "The December 17 game update will be reflected by December 20. We will post again when it is done. We also plan to slightly expand what the suggestions can cover."
+      "update20261217Done": "The December 17 update is now reflected. Special-move rush variants and jump attacks can now appear in suggestions too."
     }
   },
   "changelog": {
@@ -65,7 +66,8 @@
       "upstreamLanguages": "Updated the note on Tacpendium's languages: the main app now supports Japanese, English, Chinese, and Korean",
       "arjun": "Added Arjun. Target combo (5MP~5HP(TC)) and airborne move (j.) notation now matches Tacpendium",
       "meatyAdvantage": "Meaty suggestions now show frame advantage on block/hit. Click the site name to reset the conditions",
-      "kaGuide": "Added \"What is this?\" to the knockdown advantage field, with a diagram of how to measure it and a button to try an example"
+      "kaGuide": "Added \"What is this?\" to the knockdown advantage field, with a diagram of how to measure it and a button to try an example",
+      "update20261217": "Reflected the December 17 update. Jump attacks are suggested in Meaty, and special-move rush variants were added as a type (OFF by default). Safe jump is now the fourth mode"
     }
   },
   "settings": {
@@ -122,7 +124,9 @@
     "sortByTarget": "By meaty move",
     "hitOnActive": "Hits on active frame {{n}}",
     "meatyAdvantage": "On block {{block}} / On hit {{hit}}",
+    "meatyAdvantageJumpAttack": "Advantage (jump attack)",
     "truncated": "Too many candidates; only a subset was computed. Please narrow the conditions",
+    "truncatedSearchLimit": "The search reached its computation limit, so only part of the results is shown. Please narrow the conditions",
     "notSearched": "Set conditions and press \"Generate suggestions\"",
     "generate": "Generate suggestions",
     "reset": "Reset conditions",
@@ -137,6 +141,7 @@
     "modeMeaty": "Meaty",
     "modeGap": "Deliberate gap",
     "modeFiller": "Adjust advantage",
+    "modeSafeJump": "Safe jump",
     "gapRangeLabel": "Whiff timing",
     "gapRangePrefix": "from",
     "gapRangeUnit": "frames before wake-up",
@@ -156,7 +161,8 @@
       "special": "Special",
       "throw": "Throw",
       "normal_rush": "Normal (rush)",
-      "unique_rush": "Unique (rush)"
+      "unique_rush": "Unique (rush)",
+      "special_rush": "Special (rush)"
     },
     "picker": {
       "category": "Category",
@@ -172,6 +178,7 @@
     "fillerRemainNotBelowKnockdown": "The advantage after adjusting is not below the knockdown advantage, so no filler fits",
     "remainAfterFiller": "{{remain}}F left",
     "safeJumpLegend": "Safe jump",
+    "safeJumpHelp": "Uses the selected safe-jump value as the advantage after adjusting, and searches for fillers the same way as Adjust advantage.",
     "safeJumpButton": "{{kind}} (+{{value}})",
     "safeJumpUnavailable": "No safe-jump values are registered for this character, so safe jumps cannot be suggested",
     "safeJumpRowLabel": "{{kind}} ({{remain}}F left)",

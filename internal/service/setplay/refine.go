@@ -47,7 +47,12 @@ func refineProposals(props []Proposal, params SuggestParams, mode string) []Prop
 // on_block は持続の 1F 目を当てたときの値であり、持続当てが 1 深くなれば 1 増える。
 // N は起き上がりに重なる持続の位置(1 始まり)。★ちょうど 0 を含む。
 // on_block が NULL の技(当てる技を持たない行を含む)は false(出さない＝D-1007)。
+// ★例外: 当てる技がジャンプ攻撃(isJumpAttack)の行は on_block を見ずに true(M54-04 の開発者の決定＝
+// ジャンプ攻撃は基本的に有利フレームを取れる。値は空のまま)。
 func blockSafe(p Proposal) bool {
+	if p.targetJump {
+		return true
+	}
 	if p.targetOnBlock == nil {
 		return false
 	}

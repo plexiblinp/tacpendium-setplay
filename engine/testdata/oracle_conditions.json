@@ -3,7 +3,7 @@
   "kas": [-1, 0, 7, 25, 43, 61, 79, 100],
   "queries": [
     "",
-    "limit=3000&target_types=normal,unique,special,special_projectile,throw,normal_rush,unique_rush&include_zero_damage=true",
+    "limit=3000&target_types=normal,unique,special,special_projectile,throw,normal_rush,unique_rush,special_rush&include_zero_damage=true",
     "sort=target&n_min=2&n_max=4&limit=3000",
     "mode=gap&limit=3000",
     "mode=gap&g_min=2&g_max=5&sort=target&limit=3000",

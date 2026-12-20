@@ -45,6 +45,8 @@ export const moveSchema = z.object({
   /** ヒット・ガードの有利(持続 1F 目を当てたとき)。null はデータに値が無い。重ねたときの有利の表示に使う(lib/advantage.ts)。 */
   onHit: z.number().int().nullable(),
   onBlock: z.number().int().nullable(),
+  /** 空中の技か(通常技ではジャンプ攻撃と一致する。lib/advantage.ts の isJumpAttackMove)。 */
+  isAerial: z.boolean(),
   notation: notationSchema,
 });
 export type Move = z.infer<typeof moveSchema>;

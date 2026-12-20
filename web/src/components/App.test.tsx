@@ -2,6 +2,7 @@ import { act, cleanup, render, screen, waitFor, within } from "@testing-library/
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { TARGET_TYPE_ORDER } from "../lib/conditions";
 import type { SuggestOutcome } from "../lib/engineClient";
 import type { SuggestResponse } from "../lib/engineTypes";
 import { KA_MAX_LOCAL, RELEASES_URL } from "../lib/constants";
@@ -20,16 +21,17 @@ const MANIFEST = {
     { code: "ken", name: { ja: "ケン", en: "Ken" }, dataVersion: "x", calcFingerprint: "f", safeJump: null, moves: "moves/ken.1.json" },
   ],
 };
-const mv = (code: string, nameJa: string, srk: string, category = "normal", onHit: number | null = 4, onBlock: number | null = -1) => ({
+const mv = (code: string, nameJa: string, srk: string, category = "normal", onHit: number | null = 4, onBlock: number | null = -1, isAerial = false) => ({
   code,
   category,
   damage: 300,
   onHit,
   onBlock,
+  isAerial,
   notation: { nameJa, nameEn: `${code} en`, srk, numeric: `${srk}#` },
 });
 const MOVES = {
-  ryu: { character: { code: "ryu", name: MANIFEST.characters[0]!.name }, moves: [mv("lp", "弱P", "cr.LP"), mv("hado", "波動拳", "236P", "special"), mv("dash", "前ステップ", "66", "system")] },
+  ryu: { character: { code: "ryu", name: MANIFEST.characters[0]!.name }, moves: [mv("lp", "弱P", "cr.LP"), mv("hado", "波動拳", "236P", "special"), mv("dash", "前ステップ", "66", "system"), mv("jhk", "ジャンプ強K", "j.HK", "normal", null, null, true), mv("jump_forward", "前ジャンプ", "9", "system")] },
   ken: { character: { code: "ken", name: MANIFEST.characters[1]!.name }, moves: [mv("lk", "弱K", "cr.LK")] },
 };
 
@@ -188,6 +190,26 @@ describe("App", () => {
     expect(adv[1]).toHaveTextContent("ガード ±0 / ヒット +5");
   });
 
+  it("当てる技がジャンプ攻撃の行は、数字でなく「有利（ジャンプ攻撃）」と出す(M54-04)", async () => {
+    const user = userEvent.setup();
+    const { engine } = renderApp();
+    await search(user);
+    const jump = {
+      ...RESULT.items[0]!,
+      steps: [
+        { code: "lp", role: "filler" as const, counted: true },
+        { code: "jump_forward", role: "parent" as const, counted: false },
+        { code: "jhk", role: "target" as const, counted: true },
+      ],
+      targetActive: 1,
+      recipeKey: "lp|jump_forward|jhk",
+    };
+    await engine.finish({ kind: "result", result: { ...RESULT, items: [jump, RESULT.items[0]!], totalFound: 2 }, timings: { boot: 0, load: 0, compute: 1, wasmMemoryBytes: 0 }, wallMs: 12 });
+    const adv = await screen.findAllByTestId("advantage");
+    expect(adv[0]).toHaveTextContent("有利（ジャンプ攻撃）");
+    expect(adv[1]).toHaveTextContent("ガード -1 / ヒット +4");
+  });
+
   it("コピーは選択中の表記のレシピとフレームの説明を書く", async () => {
     const user = userEvent.setup();
     const writeText = vi.fn(async () => undefined);
@@ -249,6 +271,9 @@ describe("App", () => {
     expect(engine.calls[0]!.query).toContain("remain=42");
     await engine.finish({ kind: "result", result: { ...RESULT, items: [{ ...RESULT.items[0]!, mode: "filler", remain: 42 }] }, timings: { boot: 0, load: 0, compute: 1, wasmMemoryBytes: 0 }, wallMs: 1 });
     expect(await screen.findByTestId("frame-label")).toHaveTextContent("5F安全飛び(残り42F)");
+    // 古い共有 URL(有利調整の中のボタンだったとき)も、安全飛びのモードとして開く。
+    expect(screen.getByTestId("mode-safe_jump")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("safe-jump-f5")).toHaveAttribute("aria-pressed", "true");
   });
 
   it("共有 URL の誤ったキーは既定値に戻して知らせる", async () => {
@@ -256,19 +281,30 @@ describe("App", () => {
     expect(await screen.findByTestId("url-rejected")).toHaveTextContent("mode");
   });
 
-  it("安全飛びのボタンは値で押せ、値の無いキャラでは押せない", async () => {
+  it("安全飛びは 4 つ目のモード: 種類を選んで「提案を出す」。値の無いキャラでは押せない", async () => {
     const user = userEvent.setup();
     const { engine } = renderApp();
     await pickCharacter(user, "ryu");
     await user.type(screen.getByTestId("ka-input"), "60");
-    await user.click(screen.getByTestId("mode-filler"));
+    await user.click(screen.getByTestId("mode-safe_jump"));
+    // 当てる技・並べ替えの欄は出さない(繋ぎだけの計算)。有利調整の欄も出さない。
+    expect(screen.queryByTestId("target-fieldset")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("filler-panel")).not.toBeInTheDocument();
+    // 既定は値のある最初の種類(5F)。
+    expect(screen.getByTestId("safe-jump-f5")).toHaveAttribute("aria-pressed", "true");
     const sj = within(screen.getByTestId("safe-jump"));
     await user.click(sj.getByText("6F安全飛び(+41)"));
+    expect(screen.getByTestId("safe-jump-f6")).toHaveAttribute("aria-pressed", "true");
+    expect(engine.calls).toHaveLength(0); // 種類を選んだだけでは計算しない
+    await user.click(screen.getByTestId("generate"));
+    expect(engine.calls[0]!.query).toContain("mode=filler");
     expect(engine.calls[0]!.query).toContain("remain=41");
     engine.cancel();
     await pickCharacter(user, "ken");
     expect(screen.getByTestId("safe-jump-f5")).toBeDisabled();
     expect(screen.getByTestId("safe-jump-unavailable")).toBeInTheDocument();
+    expect(screen.getByTestId("generate")).toBeDisabled();
+    expect(screen.queryByTestId("form-errors")).not.toBeInTheDocument(); // 理由は安全飛びの欄の下だけに出す
   });
 
   it("欄の誤りは理由を出して押せない", async () => {
@@ -288,6 +324,14 @@ describe("App", () => {
     await user.type(screen.getByTestId("n-max"), "2");
     expect(screen.getByTestId("form-error-nMaxBelowMin")).toBeInTheDocument();
     expect(screen.getByTestId("generate")).toBeDisabled();
+    // 誤りの一覧から押すと、直す欄へ移る(公開版 0.5.0 ＝本家 M54-02)。
+    await user.click(within(screen.getByTestId("form-error-nMaxBelowMin")).getByRole("button"));
+    expect(screen.getByTestId("n-max")).toHaveFocus();
+    await user.click(screen.getByTestId("type-normal"));
+    await user.click(screen.getByTestId("type-unique"));
+    await user.click(screen.getByTestId("type-special_projectile"));
+    await user.click(within(screen.getByTestId("form-error-targetTypesRequired")).getByRole("button"));
+    expect(screen.getByTestId(`type-${TARGET_TYPE_ORDER[0]}`)).toHaveFocus();
   });
 
   it("重ねる技を「1 つの技を指定」にすると、種類の欄が消え、system を出さず target_move で送る", async () => {
@@ -434,7 +478,15 @@ describe("App", () => {
     await user.click(screen.getByTestId("generate"));
     await engine.finish({ kind: "result", result: { items: [], truncated: true, totalFound: 0 }, timings: { boot: 0, load: 0, compute: 1, wasmMemoryBytes: 0 }, wallMs: 1 });
     expect(await screen.findByTestId("empty")).toHaveTextContent("絞り込みを外すと");
-    expect(screen.getByTestId("truncated")).toBeInTheDocument();
+    expect(screen.getByTestId("truncated")).toHaveTextContent("候補が多すぎるため");
+  });
+
+  it("探索の節数の上限(truncatedReason=search_limit)のときだけ、その理由の文言を出す(公開版 0.5.0)", async () => {
+    const user = userEvent.setup();
+    const { engine } = renderApp();
+    await search(user);
+    await engine.finish({ kind: "result", result: { ...RESULT, truncated: true, truncatedReason: "search_limit" }, timings: { boot: 0, load: 0, compute: 1, wasmMemoryBytes: 0 }, wallMs: 1 });
+    expect(await screen.findByTestId("truncated")).toHaveTextContent("計算の量が上限に達したため");
   });
 
   it("0 件のとき、エンジンに送っていない絞り込み(汚連携のガード時 0F 以上)では「絞り込みを外すと」を出さない", async () => {

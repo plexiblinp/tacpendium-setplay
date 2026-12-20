@@ -24,7 +24,25 @@ const m4808Stem = "000012_data_preset_aliases_derived_priority"
 //
 // ★キャラ内の RowIndex の順は CSV の行の順であり、000004 が振った moves.id の順と同じである
 // (M48-08 §3.3 の実査。31 キャラ全数で逆転 0)。
+//
+// ★【M54-04】000017 が足した必殺技のラッシュ版の行は除いて読む(readCSVBeforeM5404)。本関数を使うのは
+// 000017 より前のマイグレ(000011 〜 000015)を作り直すテストと、その実測を固定するテストだけである。
+// ★【M43-17】readCSVBeforeM5404 は先に readCSVBeforeM4317 を通す ⇒ 000019 が足した行を落とし、
+// 000019 が変えた値を旧へ戻し、印を消した「12/17 の前の CSV」から、さらに 000017 の行を除いて読む。
+// ★000017 の生成(m5404Rows)も readCSVBeforeM4317 で読む(000019 の前の形)。
+// 今の CSV の全行が要るテスト(000019 ・000020 の生成 ・M43-17 の CSV の検査)は readAllCharacterRowsCurrent を使う。
 func readAllCharacterRows(t *testing.T) ([]string, map[string][]MoveRow) {
+	t.Helper()
+	return readAllCharacterRowsWith(t, readCSVBeforeM5404)
+}
+
+// readAllCharacterRowsCurrent は今の CSV の全行を読む(000017 ・000019 が足した行と、000019 が変えた値 ・印を含む)。
+func readAllCharacterRowsCurrent(t *testing.T) ([]string, map[string][]MoveRow) {
+	t.Helper()
+	return readAllCharacterRowsWith(t, ReadFile)
+}
+
+func readAllCharacterRowsWith(t *testing.T, read func(string, int) ([]MoveRow, error)) ([]string, map[string][]MoveRow) {
 	t.Helper()
 	files, err := filepath.Glob(filepath.Join(repoRoot(t), "character_data", "*.csv"))
 	if err != nil {
@@ -35,7 +53,7 @@ func readAllCharacterRows(t *testing.T) ([]string, map[string][]MoveRow) {
 	rowsByChar := map[string][]MoveRow{}
 	next := 0
 	for _, f := range files {
-		rows, err := ReadFile(f, next)
+		rows, err := read(f, next)
 		if err != nil {
 			t.Fatalf("ReadFile %s: %v", f, err)
 		}

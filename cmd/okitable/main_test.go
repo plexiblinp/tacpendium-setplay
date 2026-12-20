@@ -188,24 +188,26 @@ func TestScan_AllCharsPrefixMatchCommitted(t *testing.T) {
 }
 
 // TestScan_StopsWhenTargetRuleBreaks は、当てる技の候補の条件を 1 つ外すと、自動列挙との突き合わせで止まることを見る。
-// 外すのは「最速で地上の相手に当たらない技(fastestUnreachable)を除く」。alex では jumping_light_punch などが打撃に入る。
+// 外すのは「通し値でない派生技(is_derived)を除く」。alex では sweep_combination が打撃に入る。
+// ★公開版 0.6.0(M54-04)から、ジャンプ攻撃は fastestUnreachable でも当てる技に入る。そのため以前の壊し方
+// (fastestUnreachable を外す)では、alex の既定の種別に差が出なくなった(残る該当は飛び道具でない必殺技だけ)。
 func TestScan_StopsWhenTargetRuleBreaks(t *testing.T) {
-	withoutUnreachableRule := func(c *setplayrepo.Character) (Targets, error) {
+	withoutDerivedRule := func(c *setplayrepo.Character) (Targets, error) {
 		cands := make([]setplayrepo.MoveCandidate, len(c.Candidates))
 		copy(cands, c.Candidates)
 		for i := range cands {
-			cands[i].FastestUnreachable = false
+			cands[i].IsDerived = false
 		}
 		broken := *c
 		broken.Candidates = cands
 		return EngineTargets(&broken)
 	}
-	_, err := Scan(readMoves(t, checkChar), scanMaxKA, withoutUnreachableRule)
+	_, err := Scan(readMoves(t, checkChar), scanMaxKA, withoutDerivedRule)
 	if err == nil {
 		t.Fatal("候補の条件を外しても止まらなかった")
 	}
 	t.Logf("止まった: %v", err)
-	if !strings.Contains(err.Error(), "打撃の候補がエンジンの自動列挙と違う") || !strings.Contains(err.Error(), "jumping_light_punch") {
+	if !strings.Contains(err.Error(), "打撃の候補がエンジンの自動列挙と違う") || !strings.Contains(err.Error(), "sweep_combination") {
 		t.Errorf("誤りの文が違う: %v", err)
 	}
 }

@@ -16,7 +16,7 @@ const CAUTIONS = [
   ["projectile", "projectileFix"],
   ["notOverlapping", "ignoreFix"],
 ] as const;
-const RULES = ["ruleFastest", "ruleChain", "ruleExcluded", "ruleStance", "ruleNewCharacters"] as const;
+const RULES = ["ruleFastest", "ruleChain", "ruleExcluded", "ruleJumpAttack", "ruleStance", "ruleNewCharacters"] as const;
 
 /** voting: 票(グッド/バッド)の案内を出すか(ローカル版は票を使わない)。 */
 export function Guide({ voting }: { voting: boolean }) {

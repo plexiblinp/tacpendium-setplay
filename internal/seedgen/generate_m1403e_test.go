@@ -23,7 +23,7 @@ func readThirdWaveRows(t *testing.T) map[string][]MoveRow {
 	rowsByChar := make(map[string][]MoveRow, len(thirdWaveOrder))
 	next := 0
 	for _, code := range thirdWaveOrder {
-		rows, err := ReadFile(filepath.Join(repoRoot(t), "character_data", code+".csv"), next)
+		rows, err := readCSVBeforeM5404(filepath.Join(repoRoot(t), "character_data", code+".csv"), next)
 		if err != nil {
 			t.Fatalf("ReadFile %s: %v", code, err)
 		}

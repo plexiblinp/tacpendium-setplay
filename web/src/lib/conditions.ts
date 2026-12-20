@@ -25,6 +25,10 @@ export const TARGET_TYPE_ORDER = [
   "throw",
   "normal_rush",
   "unique_rush",
+  // M54-04: 必殺技のラッシュ版(元技が special。弾・非弾を分けない)。既定 OFF。
+  // ★engine の種別キー(internal/service/setplay の TargetType*)と同じ集合であることを Go の
+  // target_type_sync_test.go が見る。
+  "special_rush",
 ] as const;
 export type TargetType = (typeof TARGET_TYPE_ORDER)[number];
 
@@ -35,8 +39,22 @@ export const SAFE_JUMP_KINDS = ["f5", "f6", "true"] as const;
 export type SafeJumpKind = (typeof SAFE_JUMP_KINDS)[number];
 
 /**
+ * 画面のモード(公開版 0.5.0 ＝本家 M54-01 で安全飛びを 4 つ目のモードにした)。
+ * ★安全飛び("safe_jump")は画面と URL のモードで、計算のモードではない。計算は有利調整(filler)を
+ * remain ＝そのキャラの値で回すだけ(Conditions では mode "filler" ＋ safeJump の種類で表す)。
+ */
+export const SAFE_JUMP_MODE = "safe_jump";
+export type UiMode = Mode | typeof SAFE_JUMP_MODE;
+export const UI_MODES: readonly UiMode[] = ["meaty", "gap", "filler", SAFE_JUMP_MODE];
+
+/** 条件の画面のモード(安全飛びの種類があれば安全飛び)。 */
+export function uiModeOf(c: Pick<Conditions, "mode" | "safeJump">): UiMode {
+  return c.mode === "filler" && c.safeJump != null ? SAFE_JUMP_MODE : c.mode;
+}
+
+/**
  * 計算に渡す条件(「提案を出す」で確定したもの)。
- * nMax の 0 は「上限なし」(本家と同じ)。safeJump は安全飛びのボタンで出した検索のときだけ種類が入る
+ * nMax の 0 は「上限なし」(本家と同じ)。safeJump は安全飛びのモードで出した検索のときだけ種類が入る
  * (計算は remain = そのキャラの値の有利調整と同じ。行の表示だけが変わる)。
  */
 export interface Conditions {
@@ -149,7 +167,7 @@ const urlSchema = z.object({
   c: z.string().regex(/^[a-z0-9_]+$/),
   // 上限は parseSearch の kaMax で見る(サイトとローカル版で違う)。
   ka: intString.pipe(z.number().int().min(KA_MIN)),
-  mode: z.enum(["meaty", "gap", "filler"]).optional(),
+  mode: z.enum(UI_MODES as [UiMode, ...UiMode[]]).optional(),
   n_min: intString.pipe(z.number().int().min(N_MIN_LOWER)).optional(),
   n_max: intString.pipe(z.number().int().min(0)).optional(),
   g_min: intString.pipe(z.number().int().min(GAP_G_MIN).max(GAP_G_MAX)).optional(),
@@ -176,7 +194,9 @@ export function conditionsToSearch(c: Conditions): string {
   const p = new URLSearchParams();
   p.set(URL_KEYS.character, c.character);
   p.set(URL_KEYS.ka, String(c.ka));
-  if (c.mode !== d.mode) p.set(URL_KEYS.mode, c.mode);
+  // 安全飛びは mode=safe_jump(公開版 0.5.0 から)。古い共有 URL の mode=filler&sj=… も parseSearch が同じ条件で読む。
+  const mode = uiModeOf(c);
+  if (mode !== d.mode) p.set(URL_KEYS.mode, mode);
   if (c.nMin !== d.nMin) p.set(URL_KEYS.nMin, String(c.nMin));
   if (c.nMax !== d.nMax) p.set(URL_KEYS.nMax, String(c.nMax));
   if (c.gMin !== d.gMin) p.set(URL_KEYS.gMin, String(c.gMin));
@@ -224,15 +244,20 @@ export function parseSearch(search: string, knownCharacters: ReadonlySet<string>
   }
   const c = defaultConditions(character, ka);
   const v = ok as Partial<z.infer<typeof urlSchema>>;
-  if (v.mode != null) c.mode = v.mode;
+  // 安全飛びは種類(sj)と組で読む。種類の無い mode=safe_jump は計算できないので、モードを既定に戻す。
+  if (v.mode === SAFE_JUMP_MODE) {
+    if (v.sj != null) c.mode = "filler";
+    else rejected.push("mode");
+  } else if (v.mode != null) c.mode = v.mode;
   if (v.n_min != null) c.nMin = v.n_min;
   if (v.n_max != null) c.nMax = v.n_max;
   if (v.g_min != null) c.gMin = v.g_min;
   if (v.g_max != null) c.gMax = v.g_max;
   if (v.remain != null) c.remain = v.remain;
   if (v.sj != null) {
+    // 古い共有 URL(安全飛びが有利調整の中のボタンだったとき)は mode=filler&sj=…。安全飛びのモードとして読む。
     if (c.mode === "filler") c.safeJump = v.sj;
-    else rejected.push("sj"); // 安全飛びは有利調整だけ
+    else rejected.push("sj"); // 安全飛びは安全飛びのモード(と古い URL の有利調整)だけ
   }
   if (v.types != null) c.targetTypes = TARGET_TYPE_ORDER.filter((t) => v.types?.includes(t));
   if (v.zero) c.includeZeroDamage = true;

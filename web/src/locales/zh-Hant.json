@@ -34,7 +34,8 @@
     "rulesTitle": "方案的規則",
     "ruleFastest": "以最速輸入為前提。",
     "ruleChain": "可以連打取消的輕攻擊按連打來排列。例: 盧克只有蹲輕P和蹲輕K可以連打取消，所以“蹲輕P > 蹲輕P”是連打兩次，“蹲輕P > 站輕K”是普通的空揮。",
-    "ruleExcluded": "衝刺接必殺技，以及輕攻擊空揮接衝刺，不會出現在方案中。",
+    "ruleExcluded": "衝刺接必殺技會用作銜接。只有開啟型別「必殺技(衝刺)」時才會作為命中的招式（預設關閉）。輕攻擊空揮接衝刺不會出現在方案中。",
+    "ruleJumpAttack": "跳躍攻擊僅在「壓起身」中，按在前跳落地前的最後一幀命中來計算並給出建議（「故意留空」中不會出現，垂直跳躍的招式也不會出現）。壓制時的有利不顯示數字，而顯示「有利（跳躍攻擊）」。",
     "ruleStance": "春麗的架勢、艾蕾娜的旋轉、亞歷克斯的架勢等具有特殊分支的角色尚未支援或支援不完整。",
     "ruleNewCharacters": "新角色會在遊戲內上線 2 個星期後才支援(為了保留自己發掘的樂趣)。"
   },
@@ -54,7 +55,7 @@
   "announcement": {
     "label": "公告",
     "items": {
-      "update20261217": "12月17日的遊戲更新預計在12月20日前反映到本站。完成後會再次公告。同時，我們計劃略微擴大提案可涵蓋的內容。"
+      "update20261217Done": "已對應12月17日的更新。同時，必殺技的衝刺版和跳躍攻擊也會出現在建議中。"
     }
   },
   "changelog": {
@@ -65,7 +66,8 @@
       "upstreamLanguages": "更新了 Tacpendium（主程式）的語言說明：主程式現已支援日語、英語、中文和韓語",
       "arjun": "支援 Arjun。目標連段(5MP~5HP(TC))與空中招式(j.)的標記改為與 Tacpendium 一致",
       "meatyAdvantage": "壓起身推薦會顯示壓制時的有利幀（防禦/命中）。點選站名可重置條件",
-      "kaGuide": "在擊倒後的有利幀一欄加入“這是什麼？”，附測量方法圖示和示例試算按鈕"
+      "kaGuide": "在擊倒後的有利幀一欄加入“這是什麼？”，附測量方法圖示和示例試算按鈕",
+      "update20261217": "對應12月17日的更新。在「壓起身」中建議跳躍攻擊，並新增必殺技衝刺版型別（預設關閉）。安全跳改為第四種模式"
     }
   },
   "settings": {
@@ -122,7 +124,9 @@
     "sortByTarget": "按壓起身招式",
     "hitOnActive": "持續第{{n}}幀命中",
     "meatyAdvantage": "防禦 {{block}} / 命中 {{hit}}",
+    "meatyAdvantageJumpAttack": "有利（跳躍攻擊）",
     "truncated": "候選過多，僅計算了一部分。請縮小條件",
+    "truncatedSearchLimit": "計算量已達上限，僅顯示部分結果。請縮小條件",
     "notSearched": "請設定條件並按下“生成推薦”",
     "generate": "生成推薦",
     "reset": "重置條件",
@@ -137,6 +141,7 @@
     "modeMeaty": "壓起身",
     "modeGap": "故意留空",
     "modeFiller": "調整有利",
+    "modeSafeJump": "安全跳",
     "gapRangeLabel": "空揮位置",
     "gapRangePrefix": "起身前",
     "gapRangeUnit": "幀",
@@ -156,7 +161,8 @@
       "special": "必殺技",
       "throw": "投技",
       "normal_rush": "通常技(衝刺)",
-      "unique_rush": "特殊技(衝刺)"
+      "unique_rush": "特殊技(衝刺)",
+      "special_rush": "必殺技(衝刺)"
     },
     "picker": {
       "category": "分類",
@@ -172,6 +178,7 @@
     "fillerRemainNotBelowKnockdown": "調整後的有利不小於有利幀，無法放置銜接",
     "remainAfterFiller": "剩餘{{remain}}F",
     "safeJumpLegend": "安全跳",
+    "safeJumpHelp": "以所選安全跳的數值作為“調整後的有利”，用與調整有利相同的計算尋找銜接。",
     "safeJumpButton": "{{kind}}(+{{value}})",
     "safeJumpUnavailable": "此角色未登記安全跳的數值，無法推薦安全跳",
     "safeJumpRowLabel": "{{kind}}(剩餘{{remain}}F)",

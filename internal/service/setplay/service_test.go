@@ -48,13 +48,18 @@ func newCombo(ka *int) *testCombo {
 
 // testService は本家のテストの呼び出し(svc.SuggestForCombo(ctx, comboID, params))を単体版の入口へ渡す。
 type testService struct {
-	svc   Service
-	combo *testCombo
+	svc      Service
+	combo    *testCombo
+	charCode string // 空なら testCharCode(本家の fakeMoveReader.charCode に当たる)
 }
 
 // SuggestForCombo は combo の KA で SuggestForKnockdown を呼ぶ。comboID は使わない。
 func (s testService) SuggestForCombo(ctx context.Context, _ int64, params SuggestParams) (*SuggestResult, error) {
-	return s.svc.SuggestForKnockdown(ctx, testCharCode, *s.combo.KnockdownAdvantage, params)
+	code := s.charCode
+	if code == "" {
+		code = testCharCode
+	}
+	return s.svc.SuggestForKnockdown(ctx, code, *s.combo.KnockdownAdvantage, params)
 }
 
 // allTypes は全対象種別(テストで種別に依らず候補を出したいとき用)。

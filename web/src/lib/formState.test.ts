@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { defaultConditions } from "./conditions";
 import { KA_MAX_LOCAL } from "./constants";
-import { formFromConditions, initialForm, safeJumpConditions, validateForm, type FormState } from "./formState";
+import { formFromConditions, initialForm, resolveSafeJumpKind, validateForm, type FormState } from "./formState";
 
 const base = (): FormState => ({ ...formFromConditions(defaultConditions("ryu", 40)) });
+
+const SJ = { f5: 42, f6: 41, true: 43 };
 
 describe("validateForm", () => {
   it("既定の欄はそのまま条件になる", () => {
@@ -23,8 +25,8 @@ describe("validateForm", () => {
     expect(validateForm({ ...base(), kaText: String(KA_MAX_LOCAL) }, KA_MAX_LOCAL).conditions?.ka).toBe(KA_MAX_LOCAL);
     expect(validateForm({ ...base(), kaText: String(KA_MAX_LOCAL + 1) }, KA_MAX_LOCAL).errors).toEqual(["kaInvalid"]);
     expect(validateForm({ ...base(), kaText: "-1" }, KA_MAX_LOCAL).errors).toEqual(["kaInvalid"]);
-    expect(safeJumpConditions({ ...base(), kaText: "150" }, "f5", 42, KA_MAX_LOCAL).conditions?.ka).toBe(150);
-    expect(safeJumpConditions({ ...base(), kaText: "150" }, "f5", 42).conditions).toBeNull();
+    expect(validateForm({ ...base(), mode: "safe_jump", kaText: "150" }, KA_MAX_LOCAL, SJ).conditions?.ka).toBe(150);
+    expect(validateForm({ ...base(), mode: "safe_jump", kaText: "150" }, undefined, SJ).conditions).toBeNull();
   });
   it("いまのモードの欄だけを検査する", () => {
     const f = { ...base(), gMinText: "x", remainText: "" };
@@ -48,12 +50,31 @@ describe("validateForm", () => {
   });
 });
 
-describe("safeJumpConditions", () => {
-  it("有利調整を remain = 値で、種類つきで出す(欄の remain は使わない)", () => {
-    const r = safeJumpConditions({ ...base(), remainText: "" }, "f5", 42);
-    expect(r.conditions).toMatchObject({ mode: "filler", remain: 42, safeJump: "f5", targetMove: null });
+describe("安全飛びのモード(公開版 0.5.0 ＝本家 M54-01)", () => {
+  it("有利調整を remain = そのキャラの値で、種類つきで出す(欄の remain ・技は使わない)", () => {
+    const r = validateForm({ ...base(), mode: "safe_jump", safeJumpKind: "f6", remainText: "", targetMove: "hadoken_light" }, undefined, SJ);
+    expect(r).toEqual({ conditions: expect.objectContaining({ mode: "filler", remain: 41, safeJump: "f6", targetMove: null }), errors: [] });
+  });
+  it("種類を選んでいなければ値のある最初の種類(5F)", () => {
+    expect(validateForm({ ...base(), mode: "safe_jump" }, undefined, SJ).conditions).toMatchObject({ remain: 42, safeJump: "f5" });
+    expect(resolveSafeJumpKind(null, SJ)).toBe("f5");
+    expect(resolveSafeJumpKind("true", SJ)).toBe("true");
+  });
+  it("値の無いキャラは押せない(safeJumpUnavailable)", () => {
+    expect(validateForm({ ...base(), mode: "safe_jump" }).errors).toEqual(["safeJumpUnavailable"]);
+    expect(resolveSafeJumpKind("f5", null)).toBeNull();
+  });
+  it("種別が 0 個でも押せる(当てる技を持たない)", () => {
+    expect(validateForm({ ...base(), mode: "safe_jump", targetTypes: [] }, undefined, SJ).errors).toEqual([]);
   });
   it("KA が誤りなら出さない", () => {
-    expect(safeJumpConditions({ ...base(), kaText: "" }, "f5", 42).conditions).toBeNull();
+    expect(validateForm({ ...base(), mode: "safe_jump", kaText: "" }, undefined, SJ).conditions).toBeNull();
+  });
+  it("条件 → 欄 → 条件で、安全飛びのモードと種類が保たれる", () => {
+    const c = validateForm({ ...base(), mode: "safe_jump", safeJumpKind: "true" }, undefined, SJ).conditions;
+    expect(c).not.toBeNull();
+    const f = formFromConditions(c!);
+    expect(f).toMatchObject({ mode: "safe_jump", safeJumpKind: "true" });
+    expect(validateForm(f, undefined, SJ).conditions).toEqual(c);
   });
 });

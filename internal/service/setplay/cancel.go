@@ -6,7 +6,7 @@ import "context"
 //
 // ctx.Err() は mutex を取るため、最内の再帰で毎回呼ぶと計算そのものが遅くなる。
 // 1024 回に 1 回だけ見ることで、止まるまでの遅れを探索のごく短い区間に抑えつつ、
-// 取り消さない要求の所要時間を変えない(実測は docs/progress/M47-03-completion-report.md §4)。
+// 取り消さない要求の所要時間を変えない(実測は docs/progress/phase5/M47-03-completion-report.md §4)。
 const cancelCheckInterval = 1024
 
 // cancelProbe は計算の繰り返しの内側で要求の取り消しを見る小さな部品である(M47-03)。

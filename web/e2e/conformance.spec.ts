@@ -35,8 +35,8 @@ const CASES: { character: string; ka: number; query: string; url: string }[] = [
   {
     character: "ken",
     ka: 43,
-    query: "limit=3000&target_types=normal,unique,special,special_projectile,throw,normal_rush,unique_rush&include_zero_damage=true",
-    url: "types=normal,unique,special_projectile,special,throw,normal_rush,unique_rush&zero=1",
+    query: "limit=3000&target_types=normal,unique,special,special_projectile,throw,normal_rush,unique_rush,special_rush&include_zero_damage=true",
+    url: "types=normal,unique,special_projectile,special,throw,normal_rush,unique_rush,special_rush&zero=1",
   },
   { character: "zangief", ka: 79, query: "", url: "" },
 ];

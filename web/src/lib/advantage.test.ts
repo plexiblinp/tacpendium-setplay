@@ -1,16 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { formatAdvantage, meatyAdvantage } from "./advantage";
+import { formatAdvantage, isJumpAttackMove, meatyAdvantage } from "./advantage";
 import type { Move } from "./data";
 import type { Item } from "./engineTypes";
 import { indexMoves } from "./notation";
 
-const mv = (code: string, category: string, onHit: number | null, onBlock: number | null): Move => ({
+const mv = (code: string, category: string, onHit: number | null, onBlock: number | null, isAerial = false): Move => ({
   code,
   category,
   damage: 300,
   onHit,
   onBlock,
+  isAerial,
   notation: { nameJa: code, nameEn: code, srk: code, numeric: code },
 });
 const moves = indexMoves([
@@ -19,6 +20,10 @@ const moves = indexMoves([
   mv("hado", "special", null, -6),
   mv("dp", "special", null, null),
   mv("throw", "throw", 20, null),
+  // M54-04: ジャンプ攻撃(値は空)と、特殊技の is_aerial だけの技(ジャンプ攻撃でない)。
+  mv("jumping_heavy_kick", "normal", null, null, true),
+  mv("high_jumping_heavy_kick", "unique", null, null),
+  mv("air_dive", "unique", null, null, true),
 ]);
 const item = (target: string, n: number, mode: Item["mode"] = "meaty"): Pick<Item, "mode" | "n" | "steps"> => ({
   mode,
@@ -51,5 +56,25 @@ describe("重ねたときの有利", () => {
   });
   it("表示は符号つき、0 は ±0、値が無ければ —", () => {
     expect([3, -2, 0, null].map(formatAdvantage)).toEqual(["+3", "-2", "±0", "—"]);
+  });
+});
+
+describe("ジャンプ攻撃の有利(M54-04)", () => {
+  it("当てる技がジャンプ攻撃なら、値が空でも「有利（ジャンプ攻撃）」の印を返す", () => {
+    expect(meatyAdvantage(item("jumping_heavy_kick", 1), moves)).toEqual({ block: null, hit: null, jumpAttack: true });
+    expect(meatyAdvantage(item("high_jumping_heavy_kick", 1), moves)).toEqual({ block: null, hit: null, jumpAttack: true });
+  });
+  it("ジャンプ攻撃でない値の空の技は今までどおり出さない(特殊技の isAerial だけではジャンプ攻撃にしない)", () => {
+    expect(meatyAdvantage(item("dp", 1), moves)).toBeNull();
+    expect(meatyAdvantage(item("air_dive", 1), moves)).toBeNull();
+  });
+  it("重ねるモード以外では出さない", () => {
+    expect(meatyAdvantage(item("jumping_heavy_kick", 1, "gap"), moves)).toBeNull();
+  });
+  it("isJumpAttackMove: 通常技の空中の技・特殊技の high_jumping_* だけ", () => {
+    expect(isJumpAttackMove({ category: "normal", isAerial: true, code: "jumping_light_punch" })).toBe(true);
+    expect(isJumpAttackMove({ category: "normal", isAerial: false, code: "standing_light_punch" })).toBe(false);
+    expect(isJumpAttackMove({ category: "unique", isAerial: false, code: "high_jumping_light_punch" })).toBe(true);
+    expect(isJumpAttackMove({ category: "target_combo", isAerial: true, code: "jumping_tc" })).toBe(false);
   });
 });

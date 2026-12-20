@@ -205,7 +205,7 @@ func TestGolden_CommittedMigrationMatchesRegeneration(t *testing.T) {
 	rowsByChar := map[string][]MoveRow{}
 	next := 0
 	for _, code := range FirstWaveOrder {
-		rows, err := ReadFile(filepath.Join(root, "character_data", code+".csv"), next)
+		rows, err := readCSVBeforeM5404(filepath.Join(root, "character_data", code+".csv"), next)
 		if err != nil {
 			t.Fatalf("ReadFile %s: %v", code, err)
 		}
@@ -238,7 +238,7 @@ const ryuStem = "000030_seed_moves_ryu"
 //		go run ./cmd/seedgen -chars ryu -out 000030_seed_moves_ryu -note "<ryuMigrationNote の文字列>"
 func TestGolden_RyuMigrationMatchesRegeneration(t *testing.T) {
 	root := repoRoot(t)
-	rows, err := ReadFile(filepath.Join(root, "character_data", "ryu.csv"), 0)
+	rows, err := readCSVBeforeM5404(filepath.Join(root, "character_data", "ryu.csv"), 0)
 	if err != nil {
 		t.Fatalf("ReadFile ryu: %v", err)
 	}

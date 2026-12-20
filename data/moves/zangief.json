@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "dataVersion": "ffdb69e468a3f5c0b0e16255e68b6baa3266796d",
+  "dataVersion": "fa1b1d841fcd4cc671b33cdf8895b3cd6a4b88d6",
   "character": {
     "code": "zangief",
     "name": {
@@ -14,7 +14,7 @@
     "f5": 43,
     "f6": 42
   },
-  "calcFingerprint": "a2ac06d8257815de902ef0c131fb44051a5159f6180a16134a1d0aafc57e7908",
+  "calcFingerprint": "814bdd8c8337e7ee15a72e4a577d75597017377aa53a1a58589ec84b30ab5943",
   "moves": [
     {
       "code": "forward",
@@ -915,10 +915,10 @@
     {
       "code": "german_suplex",
       "category": "throw",
-      "startup": 5,
+      "startup": 8,
       "active": 3,
       "recovery": 23,
-      "total": 30,
+      "total": 33,
       "onHit": null,
       "onBlock": null,
       "damage": 1500,
@@ -938,7 +938,7 @@
         "srk": "6LP+LK",
         "numeric": "6LP+LK"
       },
-      "calcFingerprint": "c5fb247526c951cc"
+      "calcFingerprint": "3729cbdbb87d6ca5"
     },
     {
       "code": "spinebuster",
@@ -999,10 +999,10 @@
     {
       "code": "brain_buster",
       "category": "throw",
-      "startup": 5,
+      "startup": 8,
       "active": 3,
       "recovery": 23,
-      "total": 30,
+      "total": 33,
       "onHit": null,
       "onBlock": null,
       "damage": 1500,
@@ -1022,7 +1022,7 @@
         "srk": "2LP+LK",
         "numeric": "2LP+LK"
       },
-      "calcFingerprint": "aa7161c7623019ce"
+      "calcFingerprint": "75ba90b1a2a8f1bc"
     },
     {
       "code": "drive_parry",
@@ -1541,8 +1541,8 @@
       "category": "special",
       "startup": 28,
       "active": 2,
-      "recovery": 41,
-      "total": 70,
+      "recovery": 55,
+      "total": 84,
       "onHit": null,
       "onBlock": null,
       "damage": 2700,
@@ -1562,15 +1562,15 @@
         "srk": "63214K (siberian express)",
         "numeric": "63214K (シベリアンエクスプレス)"
       },
-      "calcFingerprint": "219d458ad84b9d6f"
+      "calcFingerprint": "1c7a05876649e599"
     },
     {
       "code": "siberian_express_od",
       "category": "special",
       "startup": 23,
       "active": 2,
-      "recovery": 44,
-      "total": 68,
+      "recovery": 55,
+      "total": 79,
       "onHit": null,
       "onBlock": null,
       "damage": 3000,
@@ -1590,7 +1590,7 @@
         "srk": "63214K+K (siberian express)",
         "numeric": "63214K+K (ODシベリアンエクスプレス)"
       },
-      "calcFingerprint": "cc9011e7a8e644cc"
+      "calcFingerprint": "f852e40129a73b3a"
     },
     {
       "code": "tundra_storm",
@@ -2583,6 +2583,314 @@
         "numeric": "ドライブリバーサル"
       },
       "calcFingerprint": "dfd84dd788621ed5"
+    },
+    {
+      "code": "rush_double_lariat_od",
+      "category": "rush_variant",
+      "startup": 23,
+      "active": 25,
+      "recovery": 26,
+      "total": 73,
+      "onHit": null,
+      "onBlock": -11,
+      "damage": 1700,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "double_lariat_od",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ODダブルラリアット(ラッシュ)",
+        "nameEn": "Drive Rush OD Double Lariat",
+        "srk": "DR > LP+MP+HP",
+        "numeric": "DR > LP+MP+HP"
+      },
+      "calcFingerprint": "829817340ffcfb3b"
+    },
+    {
+      "code": "rush_double_lariat",
+      "category": "rush_variant",
+      "startup": 26,
+      "active": 31,
+      "recovery": 27,
+      "total": 83,
+      "onHit": null,
+      "onBlock": -12,
+      "damage": 1400,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "double_lariat",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ダブルラリアット(ラッシュ)",
+        "nameEn": "Drive Rush Double Lariat",
+        "srk": "DR > P+P",
+        "numeric": "DR > P+P"
+      },
+      "calcFingerprint": "a238b647857c9fc2"
+    },
+    {
+      "code": "rush_screw_piledriver_light",
+      "category": "rush_variant",
+      "startup": 16,
+      "active": 3,
+      "recovery": 54,
+      "total": 72,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 2500,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "screw_piledriver_light",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "弱スクリューパイルドライバー(ラッシュ)",
+        "nameEn": "Drive Rush Light Screw Piledriver",
+        "srk": "DR > 360LP",
+        "numeric": "DR > 360LP"
+      },
+      "calcFingerprint": "0d9b334d49d062ea"
+    },
+    {
+      "code": "rush_screw_piledriver_medium",
+      "category": "rush_variant",
+      "startup": 16,
+      "active": 3,
+      "recovery": 54,
+      "total": 72,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 2900,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "screw_piledriver_medium",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "中スクリューパイルドライバー(ラッシュ)",
+        "nameEn": "Drive Rush Medium Screw Piledriver",
+        "srk": "DR > 360MP",
+        "numeric": "DR > 360MP"
+      },
+      "calcFingerprint": "f13520358b6ab713"
+    },
+    {
+      "code": "rush_screw_piledriver_heavy",
+      "category": "rush_variant",
+      "startup": 16,
+      "active": 3,
+      "recovery": 54,
+      "total": 72,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 3300,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "screw_piledriver_heavy",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "強スクリューパイルドライバー(ラッシュ)",
+        "nameEn": "Drive Rush Heavy Screw Piledriver",
+        "srk": "DR > 360HP",
+        "numeric": "DR > 360HP"
+      },
+      "calcFingerprint": "0d8ba93f8ec7741b"
+    },
+    {
+      "code": "rush_screw_piledriver_od",
+      "category": "rush_variant",
+      "startup": 16,
+      "active": 3,
+      "recovery": 54,
+      "total": 72,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 3400,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "screw_piledriver_od",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ODスクリューパイルドライバー(ラッシュ)",
+        "nameEn": "Drive Rush OD Screw Piledriver",
+        "srk": "DR > 360P+P",
+        "numeric": "DR > 360P+P"
+      },
+      "calcFingerprint": "a1f43fd6c92e5dd7"
+    },
+    {
+      "code": "rush_russian_suplex",
+      "category": "rush_variant",
+      "startup": 21,
+      "active": 2,
+      "recovery": 50,
+      "total": 72,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 2900,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "russian_suplex",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ロシアンスープレックス(ラッシュ)",
+        "nameEn": "Drive Rush Russian Suplex",
+        "srk": "DR > 63214K (russian suplex)",
+        "numeric": "DR > 63214K (ロシアンスープレックス(ラッシュ))"
+      },
+      "calcFingerprint": "e2e0c312c94487c4"
+    },
+    {
+      "code": "rush_russian_suplex_od",
+      "category": "rush_variant",
+      "startup": 21,
+      "active": 2,
+      "recovery": 50,
+      "total": 72,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 3200,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "russian_suplex_od",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ODロシアンスープレックス(ラッシュ)",
+        "nameEn": "Drive Rush OD Russian Suplex",
+        "srk": "DR > 63214K+K (russian suplex)",
+        "numeric": "DR > 63214K+K (ODロシアンスープレックス(ラッシュ))"
+      },
+      "calcFingerprint": "8b792724ab7f9562"
+    },
+    {
+      "code": "rush_siberian_express",
+      "category": "rush_variant",
+      "startup": 39,
+      "active": 2,
+      "recovery": 55,
+      "total": 95,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 2700,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "siberian_express",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "シベリアンエクスプレス(ラッシュ)",
+        "nameEn": "Drive Rush Siberian Express",
+        "srk": "DR > 63214K (siberian express)",
+        "numeric": "DR > 63214K (シベリアンエクスプレス(ラッシュ))"
+      },
+      "calcFingerprint": "34fc7206c71ca194"
+    },
+    {
+      "code": "rush_siberian_express_od",
+      "category": "rush_variant",
+      "startup": 34,
+      "active": 2,
+      "recovery": 55,
+      "total": 90,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 3000,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "siberian_express_od",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ODシベリアンエクスプレス(ラッシュ)",
+        "nameEn": "Drive Rush OD Siberian Express",
+        "srk": "DR > 63214K+K (siberian express)",
+        "numeric": "DR > 63214K+K (ODシベリアンエクスプレス(ラッシュ))"
+      },
+      "calcFingerprint": "10ddcb0cc4fb098e"
+    },
+    {
+      "code": "rush_tundra_storm",
+      "category": "rush_variant",
+      "startup": 17,
+      "active": 50,
+      "recovery": 24,
+      "total": 90,
+      "onHit": null,
+      "onBlock": null,
+      "damage": 2400,
+      "isDerived": true,
+      "isAerial": false,
+      "isProjectile": false,
+      "setupOnly": false,
+      "startupBasis": "through",
+      "chainCancelTotal": null,
+      "fastestUnreachable": false,
+      "originalMove": "tundra_storm",
+      "parents": [],
+      "state": null,
+      "notation": {
+        "nameJa": "ツンドラストーム(ラッシュ)",
+        "nameEn": "Drive Rush Tundra Storm",
+        "srk": "DR > 22HK",
+        "numeric": "DR > 22HK"
+      },
+      "calcFingerprint": "1ed819f8289407ef"
     }
   ]
 }

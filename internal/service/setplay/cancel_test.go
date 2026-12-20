@@ -43,8 +43,18 @@ func heavyMoves() []setplayrepo.MoveCandidate {
 // heavyKA は heavyMoves で ctx の確認が何十回も起きる大きさの KA。
 const heavyKA = 150
 
+// engineHeavyInput はエンジン単体で ctx の確認が再帰の内側で何十回も起きる入力である。
+//
+// ★M54-03 で入力を広げた。旧の入力(全体フレーム 3 ・4 ・5 ・7 の 4 技)は、KA 80 で
+// 「繋ぎ 8 個 × 最長 7 = 56 < 予算 76」となり受理される行が 1 つも無い。上限側の枝刈り(M54-03)は
+// そうした部分木を正しく丸ごと切るため、探索がほぼ空になり、再帰の内側の確認が 1 回も起きなくなった。
+// ⇒ 受理される行を実際に持つ入力(3〜14 の 12 技。KA 80 で約 7,700 行・確認約 40 回)へ替えた。
+// 主張(再帰の内側で確認する ・半分で止まる)は変えていない。
 func engineHeavyInput() ([]Move, Target, Options) {
-	moves := []Move{{Name: "a", TotalFrames: 3}, {Name: "b", TotalFrames: 4}, {Name: "c", TotalFrames: 5}, {Name: "d", TotalFrames: 7}}
+	moves := make([]Move, 0, 12)
+	for i := 0; i < 12; i++ {
+		moves = append(moves, Move{Name: string(rune('a' + i)), TotalFrames: 3 + i})
+	}
 	opt := DefaultOptions()
 	opt.MaxResults = 0 // 件数で止めない(取り消しだけで止まることを見る)
 	return moves, Target{Name: "t", Startup: 5, Active: 3}, opt
@@ -275,7 +285,7 @@ func TestService_AllPathsPassRequestCtxToEngine(t *testing.T) {
 			orig := runEngine
 			defer func() { runEngine = orig }()
 			calls, withReqCtx := 0, 0
-			runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, error) {
+			runEngine = func(ctx context.Context, ka int, moves []Move, target Target, opt Options) ([]Suggestion, SearchStats, error) {
 				calls++
 				if ctx.Value(ctxKey{}) == "req" {
 					withReqCtx++

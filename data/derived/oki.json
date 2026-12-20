@@ -1,13 +1,13 @@
 {
   "source": "https://github.com/plexiblinp/tacpendium-setplay",
-  "tacpendiumCommit": "71c8d7a28432191f3542c2e9ee27edd240aca3a5",
-  "engineKey": "1f10486e47f746f26fb5ddebf63b74d7b8272a94d36fb590937b58a35c453d5c",
+  "tacpendiumCommit": "fa1b1d841fcd4cc671b33cdf8895b3cd6a4b88d6",
+  "engineKey": "0e96dfe27a966fd80b5b43a615f27e67abdcbc2d3933371a83177648c08be416",
   "maxKa": 100,
   "license": "CC-BY-SA-4.0",
   "attribution": "Tacpendium contributors（セットプレイの計算: Tacpendium-Setplay）",
   "characters": {
     "aki": {
-      "calcFingerprint": "b93ef0b89bcdad61bbacb5ac1818efe48bbdf53d83ef7fd1b53987892fcd7073",
+      "calcFingerprint": "4ac0efa1c26b72061b19912297b7efa4da7fb2750b7702e68132ad4b8bdffe19",
       "safeJump": {
         "true": 45,
         "f5": 44,
@@ -20,7 +20,7 @@
       }
     },
     "akuma": {
-      "calcFingerprint": "d74e69e0c330a0431bfbeccda41563540f0abe2538c7ea2c1d3ac2f27e999698",
+      "calcFingerprint": "e4f26de161f63d80b25c60cad7cbf812c63334f994284ea7d6711b40390376d3",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -33,7 +33,7 @@
       }
     },
     "alex": {
-      "calcFingerprint": "af35f6cd14898468ecb6e76152075639d6d8f20060a14f1dea88244eeaf21e6d",
+      "calcFingerprint": "c0ceee4d563d6c5a001feeeccd17bebae4963c024ee2bd30316ff40af2598001",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -46,7 +46,7 @@
       }
     },
     "arjun": {
-      "calcFingerprint": "811a490d0b2fc54fd7f260406d0bab1369d308bd600c2c90c8203d7d5bfacb7e",
+      "calcFingerprint": "a85dd8f7e9829d43152ef10a21b8b046cb8a94b6d09cdc0bcf616fc45a51ebcb",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -59,7 +59,7 @@
       }
     },
     "blanka": {
-      "calcFingerprint": "3bbe04652b4141a11d04fbba16b8077a63687fe2233ca059ef0ca620751ef02b",
+      "calcFingerprint": "7e5f242236371cc1fe6160b2d08c266a87640c3844bd764b5af91ba9eb7d0d24",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -72,7 +72,7 @@
       }
     },
     "c_viper": {
-      "calcFingerprint": "51f04f1e3df15f2266dcf37a51c588ec4cc80370251dd7cbc7586f431442dcbe",
+      "calcFingerprint": "4e272cba72e46b51cb947224d6795bd7937175036f48c51edaf65922eceeb0fb",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -85,7 +85,7 @@
       }
     },
     "cammy": {
-      "calcFingerprint": "f1c0e6ca892b0af05000d1d337ba63429410db3a1ca801be939c0d4c6f19fd9b",
+      "calcFingerprint": "4392e8f7fc893f08fd7713fbf56b778419895bb93687ed4eba574e28d91bdd47",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -98,7 +98,7 @@
       }
     },
     "chun_li": {
-      "calcFingerprint": "eb94f5b65bdbd36be2ec63843817e10bf7e339c6d9a3aa35cca49b0ca1092464",
+      "calcFingerprint": "15529b32586df2ffa1675d77eb97c2af7f97675a3e649b642c0174d5ce5ef577",
       "safeJump": {
         "true": 47,
         "f5": 46,
@@ -111,7 +111,7 @@
       }
     },
     "dee_jay": {
-      "calcFingerprint": "3a36a9eff11f93ecf20cc05366e6a657bb368843514778b445946eaa1832c8c3",
+      "calcFingerprint": "b28e9fae21c26edd18074a750f43fa0979c3cbe8f41a67350969b8400771f5bc",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -124,7 +124,7 @@
       }
     },
     "dhalsim": {
-      "calcFingerprint": "8bdba72461e5981b7f8fbeda2722e3942640844d5196391c71c100aa18358991",
+      "calcFingerprint": "f7202ad6d22e04593e8265eacb797e1d838522631b6817d9876a7474af103527",
       "safeJump": {
         "true": 73,
         "f5": 72,
@@ -137,7 +137,7 @@
       }
     },
     "e_honda": {
-      "calcFingerprint": "7152ac1526dddf4cc269743edc26a377a6bef487f18b8c5f9d3ad13706a7020e",
+      "calcFingerprint": "f22960bd1cf862c38ca8965af532006961b034bdeddaa287248c4779ed789250",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -150,7 +150,7 @@
       }
     },
     "ed": {
-      "calcFingerprint": "5f506e5ac72299d0d0ee8d5c10b870fc5ba49f041efddb125bccc7d5848ca5bb",
+      "calcFingerprint": "fbe04a891c6418dd0156ef97e13f1a420b3a02fc095c2e2638f22f031e53489b",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -163,7 +163,7 @@
       }
     },
     "elena": {
-      "calcFingerprint": "3938d8cf80a83a04c4ce70a045429c2778045f29952e84337885b71ad581e84e",
+      "calcFingerprint": "054677da48a5a80ed2c2476b2cc6f46741c7179c6e26697aa401db3f13051869",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -176,7 +176,7 @@
       }
     },
     "guile": {
-      "calcFingerprint": "a59a2f22f09f4aa678bef983b5f4d8257b986e47bd8cc1fde9406c47283acca8",
+      "calcFingerprint": "7e66bf05806970696a468c122f23d3e663ef344d45a1bee03c7f486892522978",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -189,7 +189,7 @@
       }
     },
     "ingrid": {
-      "calcFingerprint": "8478c7fdf1e6b9fa4508bb1ebd1573a066dea20950e41f6579d8f455ab1419fd",
+      "calcFingerprint": "eeb0db5a5c1b0f547a5f3e4e2ca76d4af5aa26bfc378c6c96c0d7894b5ce2ad9",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -202,7 +202,7 @@
       }
     },
     "jamie": {
-      "calcFingerprint": "9851a219dfe5c50778ab95c4a08c254b8b27f2bad86bc58ecd1b4b5547f65ed1",
+      "calcFingerprint": "e6c169a5d77d9762259120b28fe3ecfcf08ee619d3a031cdff5360b234f7e7c8",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -215,7 +215,7 @@
       }
     },
     "jp": {
-      "calcFingerprint": "1c305cd7500e8ecc5ef96f6b3ebd8d4b302c43984525c8fa82209d391265e329",
+      "calcFingerprint": "7bd6d856106788df62dae3bc11b7ce6356fce74084d5775908a7e94d10584536",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -228,7 +228,7 @@
       }
     },
     "juri": {
-      "calcFingerprint": "866d87805e461d1702eef9eddfab186566e3201f076631f6cee2fe172e288f56",
+      "calcFingerprint": "e593efa754e1c3e489f1e0f0de50492f57055ad73dc99bdd47317d6cedca173f",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -241,7 +241,7 @@
       }
     },
     "ken": {
-      "calcFingerprint": "67c86eb2abb1984f77bf9ccbc349e310c0fcd4892273245e796ea69fb20455c8",
+      "calcFingerprint": "b1218f8265198f50c3ef975fc68821be8599084acd6940a6d6346661c0dcf152",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -254,7 +254,7 @@
       }
     },
     "kimberly": {
-      "calcFingerprint": "e9d74a445b19b68f814e274b5cdbc45857c8d0f2151c456c5d3692db0a774c57",
+      "calcFingerprint": "95cee9f3af9757c9f5c64f31edce03357e4d613d9e6c46818549921c7132fcc4",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -267,7 +267,7 @@
       }
     },
     "lily": {
-      "calcFingerprint": "ae2d937d67d7190d6967a771610e58327421d0276adc386302240a64d48264ac",
+      "calcFingerprint": "53ed49daef0404436c21cce98b977351afc109d640a6518690c400b544d23b72",
       "safeJump": {
         "true": 45,
         "f5": 44,
@@ -280,7 +280,7 @@
       }
     },
     "luke": {
-      "calcFingerprint": "8c385f3eb9dc549242906b73f6cd2f48148903b0b7681817dd5f70f38ae0c6c5",
+      "calcFingerprint": "95c95cf95516dff0f5694dbddf33ef32db0a12442d809d5162de1e2b5a171e1f",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -293,7 +293,7 @@
       }
     },
     "m_bison": {
-      "calcFingerprint": "a105903881a2492393886ea885fec41cfd15d6ae4554555a7994bf3fa1ee7c8b",
+      "calcFingerprint": "58015a9e5acd270364e41c1d372f90a41cdffb4e7dbe2a0fcabdf0ac26274313",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -306,7 +306,7 @@
       }
     },
     "mai": {
-      "calcFingerprint": "741aadea5d26261998f34c275777699d4a68235270d97616a7b142e9158e3b34",
+      "calcFingerprint": "7866e705259d496a4b7f127b41f9eb8e1b865503dbfccbbf9e90e57771af5621",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -319,7 +319,7 @@
       }
     },
     "manon": {
-      "calcFingerprint": "5038c557c7e3da3d5304da040dcb8211d3ce7ce890160e30e757f330afb5446b",
+      "calcFingerprint": "752d838f1c09e70d9d0ccd466f7c77894f0b3fb30162078689b39e7318df403d",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -332,7 +332,7 @@
       }
     },
     "marisa": {
-      "calcFingerprint": "da81784dec13df8a3d6edbf7be4013f2de7fe21cb03db823fb34aef06e570b51",
+      "calcFingerprint": "346d7d3f7f9443388d12593a38b585c0a5a466edc89f0ed77cbcf249a8297379",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -345,7 +345,7 @@
       }
     },
     "rashid": {
-      "calcFingerprint": "33757e758e17380dab35ec2ebd67f26c8da06769d74aaec2b9f46b742cc57174",
+      "calcFingerprint": "93ec91618d2ac9a2769711fbb423a8fbdf86518013671a666c57afe45f1c355d",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -358,7 +358,7 @@
       }
     },
     "ryu": {
-      "calcFingerprint": "9082c8513d94b0dcbfd019b1f253e7f68d16456134b7195244d7a7ec39d027c7",
+      "calcFingerprint": "e8e847bb046d3e15413f0584142da12059403a9111210bf66d3b87a5b292d907",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -371,7 +371,7 @@
       }
     },
     "sagat": {
-      "calcFingerprint": "f79404a95852e8493c0290b5a870b9d5957bb47d37c5ee41a2a9c0f936d0a329",
+      "calcFingerprint": "127fabeaff0da93295e3355519e4e3f41b467b8c555fe65acbc83b6d4b2daec7",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -384,7 +384,7 @@
       }
     },
     "terry": {
-      "calcFingerprint": "df2a2fc642af0a0f287b1d88ae6728ec1ecb38c9077b4f59b57524b5590a4ae6",
+      "calcFingerprint": "5d8818e43249426ce7f2c1264dc5506115652c70013d1aea62b069f8861a18c9",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -397,7 +397,7 @@
       }
     },
     "yasmine": {
-      "calcFingerprint": "7a7289eb4686a0ab8bd7fb095f9f55230822ad7a6ada6433e121b72c6141232c",
+      "calcFingerprint": "25cf36601d898085305c2534fdf031a435514185d67846a1188a3631864394bb",
       "safeJump": {
         "true": 43,
         "f5": 42,
@@ -410,7 +410,7 @@
       }
     },
     "zangief": {
-      "calcFingerprint": "a2ac06d8257815de902ef0c131fb44051a5159f6180a16134a1d0aafc57e7908",
+      "calcFingerprint": "814bdd8c8337e7ee15a72e4a577d75597017377aa53a1a58589ec84b30ab5943",
       "safeJump": {
         "true": 44,
         "f5": 43,
@@ -419,7 +419,7 @@
       "purposes": {
         "oki_meaty": "xxxoooooooooooooooooxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
         "oki_safe_jump": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxoxxxxxxxxxxxxxxoxxoxxxoxoooooooxooooooooooooooooooooooooo",
-        "oki_strike_throw": "xxxxoooxxxxxxxxxxxxxxoxxoxooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
+        "oki_strike_throw": "xxxxooooooxxxxxxxxxxxoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"
       }
     }
   }

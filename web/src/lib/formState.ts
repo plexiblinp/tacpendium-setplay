@@ -11,17 +11,25 @@ import {
 import {
   defaultConditions,
   parseIntInRange,
+  SAFE_JUMP_KINDS,
+  SAFE_JUMP_MODE,
+  uiModeOf,
   type Conditions,
   type SafeJumpKind,
   type Sort,
   type TargetType,
+  type UiMode,
 } from "./conditions";
+import type { SafeJump } from "./data";
 import type { Mode } from "./engineTypes";
 
 export interface FormState {
   character: string;
   kaText: string;
-  mode: Mode;
+  /** 画面のモード(安全飛びを含む 4 つ)。 */
+  mode: UiMode;
+  /** 安全飛びのモードで選んだ種類。null は既定(値のある最初の種類 5F → 6F → 真)。 */
+  safeJumpKind: SafeJumpKind | null;
   nMinText: string;
   nMaxText: string;
   gMinText: string;
@@ -46,13 +54,15 @@ export type FormError =
   | "gapRangeInvalid"
   | "gapMaxBelowMin"
   | "fillerRemainRequired"
-  | "targetTypesRequired";
+  | "targetTypesRequired"
+  | "safeJumpUnavailable";
 
 export function formFromConditions(c: Conditions): FormState {
   return {
     character: c.character,
     kaText: String(c.ka),
-    mode: c.mode,
+    mode: uiModeOf(c),
+    safeJumpKind: c.safeJump,
     nMinText: String(c.nMin),
     nMaxText: c.nMax > 0 ? String(c.nMax) : "",
     gMinText: String(c.gMin),
@@ -82,10 +92,11 @@ export interface Validated {
 /**
  * 欄を検査して条件にする。いまのモードが使う欄だけを検査する(使わない欄が誤っていても押せる。本家と同じ)。
  * 使わない欄の値は既定値で埋める(エンジンには送らない＝toEngineQuery)。
- * safeJump はここでは null(安全飛びのボタンは validateForm の後で remain と種類を差し替える)。
+ * 安全飛びのモードは、有利調整(filler)を remain ＝そのキャラの値(safeJump の表)で出す(本家と同じ計算)。
+ * 表が無いキャラ(値が未登録)では押せない(safeJumpUnavailable)。
  * kaMax は KA の上限(既定はサイトの 100。ローカル版は呼び出し側が kaMaxFor("local") を渡す。既定を残す理由は conditions.ts の parseSearch と同じ)。
  */
-export function validateForm(f: FormState, kaMax: number = KA_MAX_SITE): Validated {
+export function validateForm(f: FormState, kaMax: number = KA_MAX_SITE, safeJump: SafeJump | null = null): Validated {
   const errors: FormError[] = [];
   const d = defaultConditions(f.character, KA_MIN);
   if (f.character === "") errors.push("characterRequired");
@@ -98,6 +109,11 @@ export function validateForm(f: FormState, kaMax: number = KA_MAX_SITE): Validat
   const gMin = parseIntInRange(f.gMinText, GAP_G_MIN, GAP_G_MAX);
   const gMax = parseIntInRange(f.gMaxText, GAP_G_MIN, GAP_G_MAX);
   const remain = parseIntInRange(f.remainText, FILLER_REMAIN_MIN);
+  const isSafeJump = f.mode === SAFE_JUMP_MODE;
+  const sjKind = isSafeJump ? resolveSafeJumpKind(f.safeJumpKind, safeJump) : null;
+  // 繋ぎだけの計算(有利調整・安全飛び)は当てる技を持たない。
+  const fillerOnly = f.mode === "filler" || isSafeJump;
+  const engineMode: Mode = f.mode === SAFE_JUMP_MODE ? "filler" : f.mode;
 
   if (f.mode === "meaty") {
     if (nMin == null) errors.push("nMinInvalid");
@@ -107,12 +123,14 @@ export function validateForm(f: FormState, kaMax: number = KA_MAX_SITE): Validat
   } else if (f.mode === "gap") {
     if (gMin == null || gMax == null) errors.push("gapRangeInvalid");
     if (gMin != null && gMax != null && gMax < gMin) errors.push("gapMaxBelowMin");
+  } else if (isSafeJump) {
+    if (sjKind == null) errors.push("safeJumpUnavailable");
   } else if (remain == null) {
     errors.push("fillerRemainRequired");
   }
   // ★単体版の変更: 種別が 0 個だと本家のクエリは target_types が空になり、エンジンが既定の種別に戻す
   //   (押した条件と違う結果が出る)。特定の技を選んでいないときは押せなくする(S5 報告)。
-  if (f.mode !== "filler" && f.targetMove == null && f.targetTypes.length === 0) {
+  if (!fillerOnly && f.targetMove == null && f.targetTypes.length === 0) {
     errors.push("targetTypesRequired");
   }
 
@@ -121,16 +139,16 @@ export function validateForm(f: FormState, kaMax: number = KA_MAX_SITE): Validat
     conditions: {
       character: f.character,
       ka,
-      mode: f.mode,
+      mode: engineMode,
       nMin: nMin ?? d.nMin,
       nMax: nMax ?? d.nMax,
       gMin: gMin ?? d.gMin,
       gMax: gMax ?? d.gMax,
-      remain: remain ?? d.remain,
-      safeJump: null,
+      remain: sjKind != null && safeJump != null ? safeJump[sjKind] : (remain ?? d.remain),
+      safeJump: sjKind,
       targetTypes: [...f.targetTypes],
       includeZeroDamage: f.includeZeroDamage,
-      targetMove: f.mode === "filler" ? null : f.targetMove,
+      targetMove: fillerOnly ? null : f.targetMove,
       sort: f.sort,
       approachOnly: f.approachOnly,
       blockSafeOnly: f.blockSafeOnly,
@@ -140,9 +158,9 @@ export function validateForm(f: FormState, kaMax: number = KA_MAX_SITE): Validat
   };
 }
 
-/** 安全飛びのボタン: 有利調整を remain = そのキャラの値で出す(本家と同じ計算)。KA・キャラの誤りは validateForm と同じ。 */
-export function safeJumpConditions(f: FormState, kind: SafeJumpKind, value: number, kaMax: number = KA_MAX_SITE): Validated {
-  const v = validateForm({ ...f, mode: "filler", remainText: String(value) }, kaMax);
-  if (v.conditions == null) return v;
-  return { conditions: { ...v.conditions, safeJump: kind, targetMove: null }, errors: [] };
+/** 安全飛びの種類を決める: 選んだ種類に値があればそれ、無ければ値のある最初の種類(5F → 6F → 真)。表が無ければ null。 */
+export function resolveSafeJumpKind(pick: SafeJumpKind | null, table: SafeJump | null | undefined): SafeJumpKind | null {
+  if (table == null) return null;
+  if (pick != null && table[pick] != null) return pick;
+  return SAFE_JUMP_KINDS.find((k) => table[k] != null) ?? null;
 }
