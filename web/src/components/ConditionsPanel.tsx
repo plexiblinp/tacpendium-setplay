@@ -3,6 +3,7 @@ import { useEffect, useId, useState, type FocusEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
+  isFillerOnly,
   SAFE_JUMP_KINDS,
   SAFE_JUMP_MODE,
   TARGET_TYPE_ORDER,
@@ -108,7 +109,7 @@ export function ConditionsPanel({ form, onChange, characters, lang, moves, notat
   const isFiller = form.mode === "filler";
   const isSafeJump = form.mode === SAFE_JUMP_MODE;
   // 有利調整と安全飛びは当てる技を持たない(繋ぎだけの計算)。
-  const fillerOnly = isFiller || isSafeJump;
+  const fillerOnly = isFillerOnly(form.mode);
   const safeJumpKind = resolveSafeJumpKind(form.safeJumpKind, character?.safeJump);
   // URL から読んだ条件に技があれば、技の指定として出す(欄は表示の後に URL から埋まるため、初期値だけでは足りない)。
   // 一度技が入ったら選び方を「1 つの技を指定」に固定する(技の欄を空にしても種類の欄へ勝手に変わらない)。

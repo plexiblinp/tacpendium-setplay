@@ -9,6 +9,17 @@ const base = (): FormState => ({ ...formFromConditions(defaultConditions("ryu", 
 const SJ = { f5: 42, f6: 41, true: 43 };
 
 describe("validateForm", () => {
+  it("モードが使わない欄は誤っていても見ない(4 つのモードそれぞれ)", () => {
+    const broken = { ...base(), nMinText: "x", nMaxText: "x", gMinText: "x", gMaxText: "x", remainText: "x" };
+    expect(validateForm(broken).errors).toEqual(["nMinInvalid", "nMaxInvalid"]);
+    expect(validateForm({ ...broken, mode: "gap" }).errors).toEqual(["gapRangeInvalid"]);
+    expect(validateForm({ ...broken, mode: "filler" }).errors).toEqual(["fillerRemainRequired"]);
+    expect(validateForm({ ...broken, mode: "safe_jump" }, undefined, SJ).errors).toEqual([]);
+  });
+  it("隙間は片方だけ読めなくても範囲の誤り(最大 < 最小は両方読めたときだけ)", () => {
+    expect(validateForm({ ...base(), mode: "gap", gMinText: "5", gMaxText: "" }).errors).toEqual(["gapRangeInvalid"]);
+    expect(validateForm({ ...base(), mode: "gap", gMinText: "", gMaxText: "4" }).errors).toEqual(["gapRangeInvalid"]);
+  });
   it("既定の欄はそのまま条件になる", () => {
     expect(validateForm(base())).toEqual({ conditions: defaultConditions("ryu", 40), errors: [] });
   });

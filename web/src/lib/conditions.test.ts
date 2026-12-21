@@ -5,6 +5,8 @@ import {
   conditionsToSearch,
   hasAppliedFilters,
   defaultConditions,
+  engineModeOf,
+  isFillerOnly,
   parseIntInRange,
   parseSearch,
   toEngineQuery,
@@ -220,5 +222,20 @@ describe("parseSearch の KA の上限(S8)", () => {
     expect(parseSearch("c=ryu&ka=101", KNOWN, KA_MAX_LOCAL).conditions?.ka).toBe(101);
     expect(parseSearch(`c=ryu&ka=${KA_MAX_LOCAL}`, KNOWN, KA_MAX_LOCAL).conditions?.ka).toBe(KA_MAX_LOCAL);
     expect(parseSearch(`c=ryu&ka=${KA_MAX_LOCAL + 1}`, KNOWN, KA_MAX_LOCAL).rejected).toEqual(["ka"]);
+  });
+});
+
+describe("画面のモード → 計算のモード", () => {
+  it("安全飛びは有利調整で計算し、ほかはそのまま", () => {
+    expect(engineModeOf("safe_jump")).toBe("filler");
+    expect(engineModeOf("filler")).toBe("filler");
+    expect(engineModeOf("meaty")).toBe("meaty");
+    expect(engineModeOf("gap")).toBe("gap");
+  });
+  it("繋ぎだけの計算(当てる技を持たない)は有利調整と安全飛び", () => {
+    expect(isFillerOnly("filler")).toBe(true);
+    expect(isFillerOnly("safe_jump")).toBe(true);
+    expect(isFillerOnly("meaty")).toBe(false);
+    expect(isFillerOnly("gap")).toBe(false);
   });
 });

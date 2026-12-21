@@ -11,7 +11,7 @@
   "trees": {
     "internal": "66c95fe9ddbb677f2148116654a1629a4291ba5c0d1a665b0c46dec42d62b62e",
     "engine": "8272493375e077aba841a399ea29df6f5aa5fefc90e0b3e00b299217712e1ccc",
-    "cmd": "1f718ddeca9d43d1d0b080eddfe8fcafe91901d8b655b5b68e4065e66e1b7141",
+    "cmd": "569b75154f7f78aba7b3bc4323aafa866d63035de8307e669d8bb2150a8194df",
     "go.mod": "d908734d52849379f7e5873ed0a367d6573f9328c59163eafe961dae8ece89ae",
     "upstream/tacpendium.lock": "56d1ad0175623b25f6c4eeca8cbb5dc7149b083f654e7643c101267cb077e0b8",
     "scripts/wasm": "4ed68029b1a31954960d131bdeefec0543ecaabfcf87bfa6f445333f66bfbf82"
@@ -346,6 +346,16 @@
         "cmd"
       ],
       "reason": "公開版 fa1b1d8(0.6.0)の取り込み: ジャンプ攻撃の規則を有効化・必殺技のラッシュ版と 12/17 の調整のデータ・正解と条件の作り直し(special_rush を全種別の条件へ)・okitable の守りの試験の壊し方を is_derived に替えた"
+    },
+    {
+      "at": "2026-12-20T14:23:04Z",
+      "decision": "none",
+      "kinds": [],
+      "chars": [],
+      "changed": [
+        "cmd"
+      ],
+      "reason": "health: cmd/okitable の Scan を分割しただけ(挙動は同じ。全キャラの表を作り直して characters が同一)。サイト・WASM・オラクルの計算に関わらない"
     }
   ]
 }
